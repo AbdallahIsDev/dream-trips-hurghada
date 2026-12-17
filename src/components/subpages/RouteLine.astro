@@ -1,0 +1,33 @@
+---
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * The route line: numbered stops on a dashed path, used for a trip's
+ * itinerary and for the "how a trip runs" block on the trips page.
+ */
+interface Props {
+  steps: { title: string; text: string }[];
+  headingId: string;
+  heading: string;
+}
+
+const { steps, headingId, heading } = Astro.props;
+---
+<section class="route-motif" aria-labelledby={headingId}>
+  <div class="wrap route-in">
+    <div class="sec-head">
+      <h2 id={headingId}><SplitWords text={heading} /><span class="sr">{heading.trim()}</span></h2>
+    </div>
+    <ol class="route-steps">
+      {steps.map((s, i) => (
+        <li class="route-step">
+          <span class="route-badge" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <h3><SplitWords text={s.title} /><span class="sr">{s.title.trim()}</span></h3>
+            {s.text && <p><SplitWords text={s.text} /><span class="sr">{s.text.trim()}</span></p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

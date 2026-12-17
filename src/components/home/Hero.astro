@@ -1,0 +1,68 @@
+---
+import { getSite } from "../../data/site";
+import EstimateButton from "../EstimateButton.astro";
+import SplitWords from "../SplitWords.astro";
+import { DE_COPY, DE_SEGMENTS } from "../../i18n";
+import { HERO_IMAGE } from "../../config";
+
+/*
+ * Home hero: one screen, one photograph, the trip list behind it. The old
+ * video/slider machinery is gone in the travel build; a small loader still
+ * releases the held-back card and review images.
+ */
+const { biz, copy } = getSite();
+const h1Text = `${copy.heroTitleA} ${copy.heroTitleB}`.replace(/\s+/g, " ").trim();
+/* Hero set from the one HERO_IMAGE constant (same AVIF/WebP sets + sizes as
+   the BaseLayout preload). Fallback = largest width ≤1920 (1600 today);
+   width/height attrs are the source PNG dims (1671×941). */
+const heroAvifSrcset = HERO_IMAGE.widths.map((w) => `${HERO_IMAGE.base}-${w}.avif ${w}w`).join(", ");
+const heroWebpSrcset = HERO_IMAGE.widths.map((w) => `${HERO_IMAGE.base}-${w}.webp ${w}w`).join(", ");
+const heroFallbackWidth = [...HERO_IMAGE.widths].filter((w) => w <= 1920).sort((a, b) => b - a)[0] ?? HERO_IMAGE.widths[HERO_IMAGE.widths.length - 1];
+const heroFallbackSrc = `${HERO_IMAGE.base}-${heroFallbackWidth}.webp`;
+---
+
+<section class="hero travel-hero" id="top" aria-label={biz.name}>
+  <div class="travel-hero-media" aria-hidden="true">
+    <picture>
+      <source srcset={heroAvifSrcset} sizes="100vw" type="image/avif" />
+      <source srcset={heroWebpSrcset} sizes="100vw" type="image/webp" />
+      <img src={heroFallbackSrc} width="3342" height="1882" alt="" fetchpriority="high" loading="eager" decoding="async" />
+    </picture>
+  </div>
+  <div class="wrap hero-in travel-hero-in">
+    <div class="travel-hero-copy">
+      <h1>
+        <SplitWords text={copy.heroTitleA} />{" "}
+        <em><SplitWords text={copy.heroTitleB} /></em>
+        <span class="sr" data-de={DE_SEGMENTS.heroTitle.join(" ")} data-de-segs={JSON.stringify(DE_SEGMENTS.heroTitle)}>{h1Text}</span>
+      </h1>
+    </div>
+    <div class="travel-hero-side">
+      <p class="sub"><SplitWords text={copy.heroSubtitle} /><span class="sr" data-de={DE_COPY.heroSubtitle}>{copy.heroSubtitle.trim()}</span></p>
+      <div class="cta">
+        <EstimateButton label={copy.btnHero} deLabel={DE_COPY.btnHero} iconName={copy.btnHeroIcon} iconPos={copy.btnHeroIconPosition} slotName="hero" />
+        <a class="btn ghost travel-hero-link" href="#trips" data-de={DE_COPY.btnProjects}>{copy.btnProjects}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+/* Release the held-back images used by the cards and the reviews. */
+window.__imgOrder = window.__imgOrder || { pairReady: function () { return Promise.resolve(); } };
+(function () {
+  function release() {
+    [].forEach.call(document.querySelectorAll('img[data-src]'), function (img) {
+      var pic = img.closest('picture');
+      if (pic) [].forEach.call(pic.querySelectorAll('source[data-srcset]'), function (s) {
+        s.setAttribute('srcset', s.getAttribute('data-srcset'));
+        s.removeAttribute('data-srcset');
+      });
+      img.setAttribute('src', img.getAttribute('data-src'));
+      img.removeAttribute('data-src');
+    });
+  }
+  if (document.readyState === 'complete') release();
+  else addEventListener('load', release);
+})();
+</script>

@@ -1,0 +1,54 @@
+---
+import SplitWords from "../SplitWords.astro";
+
+
+/*
+ * One home trip card (template <article class="card">): photo, category,
+ * title, description, price foot with the WhatsApp "Inquire" button (our
+ * EstimateButton in link form, href = wa.me message naming the trip).
+ * Title/description are pre-split; the photo keeps the load-order held-back
+ * data-src pattern. German title/desc ride on the .sr spans via data-de for
+ * the runtime i18n swap. Filtering hooks: data-cat / data-price / data-name.
+ */
+interface Props {
+  title: string;
+  desc: string;
+  image?: string;
+  alt?: string;
+  price?: string;
+  tag?: string;
+  cat?: string;
+  searchText?: string;
+  perPerson?: boolean;
+  deTitle?: string;
+  deDesc?: string;
+  deTag?: string;
+  waHref?: string;
+  bookLabel?: string;
+  bookDeLabel?: string;
+  waTitleEn?: string;
+  waTitleDe?: string;
+}
+
+const { title, desc, image, alt = "", price, tag, cat, searchText, perPerson, deTitle, deDesc, deTag, waHref, bookLabel, bookDeLabel, waTitleEn, waTitleDe } = Astro.props;
+const avif = image || "";
+const webp = avif.replace(/\.avif$/, ".webp");
+const priceNum = price ? Number(String(price).match(/\d+/)?.[0] || 0) : 0;
+const displayPrice = perPerson && price ? price.replace(/\s*per person.*$/i, "") : price;
+---
+<article class="card" data-cat={cat} data-price={priceNum || undefined} data-name={searchText}>
+  {avif && (
+    <div class="photo"><div class="ph l" data-src={avif}><picture><source data-srcset={avif} type="image/avif" /><source data-srcset={webp} type="image/webp" /><img data-src={webp} alt={alt} loading="lazy" /></picture></div></div>
+  )}
+  <div class="card-text">
+    <div class="card-head">
+      <h3><SplitWords text={title} /><span class="sr" data-de={deTitle}>{title.trim()}</span></h3>
+      <p><SplitWords text={desc} /><span class="sr" data-de={deDesc}>{desc.trim()}</span></p>
+    </div>
+    {price && (
+      <div class="card-foot">
+        <span class="card-price"><span><SplitWords text={displayPrice} /><span class="sr">{displayPrice}</span></span>{perPerson && <small><SplitWords text="per person" /><span class="sr" data-de="pro Person">per person</span></small>}<small class="card-transfer"><SplitWords text="Round-trip transfer included" /><span class="sr" data-de="Hin- und Rücktransfer inklusive">Round-trip transfer included</span></small></span>
+      </div>
+    )}
+  </div>
+</article>

@@ -1,0 +1,52 @@
+{
+  "name": "dream-trips-static",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static travel website for Dream Trips Hurghada: Astro frontend plus the legacy single-file landing page.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "scripts": {
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "prebuild": "node scripts/sync-assets.mjs",
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "serve": "node scripts/serve.mjs",
+    "tokens": "node scripts/sync-design-tokens.mjs",
+    "build:legacy": "node build-static.js index.html --out dist-legacy/index.html",
+    "client:check": "node scripts/client-check.mjs",
+    "check:headings": "node scripts/check-headings.mjs",
+    "check:price": "node scripts/check-price.mjs",
+    "og": "node scripts/make-og-image.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "images:force": "node scripts/optimize-images.mjs --force",
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "legal:build": "node scripts/legal-build.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.8",
+    "@base-ui/react": "^1.9.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "libphonenumber-js": "^1.13.15",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "sharp": "^0.34.2",
+    "ssim.js": "^3.5.0",
+    "typescript": "^7.0.2"
+  }
+}

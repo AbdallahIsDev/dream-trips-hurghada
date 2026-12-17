@@ -1,0 +1,446 @@
+{
+  "url": "http://localhost:4321/",
+  "timestamp": "2026-12-17T04:50:29.575Z",
+  "heroAdaptive": [
+    {
+      "width": 390,
+      "base": {
+        "hero": {
+          "top": 0,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 844
+        },
+        "img": {
+          "top": 0,
+          "bottom": 633,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 633
+        },
+        "media": {
+          "top": 0,
+          "bottom": 633,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 633
+        },
+        "h1": {
+          "top": 601.4,
+          "bottom": 678.3,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 76.8
+        },
+        "sub": {
+          "top": 694.3,
+          "bottom": 764,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 69.8
+        },
+        "cta": {
+          "top": 776,
+          "bottom": 824,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 48
+        },
+        "mediaAfter": {
+          "content": "\"\"",
+          "top": "0px",
+          "bottom": "0px",
+          "height": "633px",
+          "inset": "0px",
+          "backgroundImage": "linear-gradient(to top, rgb(8, 46, 50) 0%, rgba(8, 46, 50, 0.92) 7%, rgba(8, 46, 50, 0.6) 36%, rgba(0, 0, 0, 0) 71%)"
+        },
+        "checks": {
+          "mediaMatchesImage": true,
+          "overlayPseudoExists": true,
+          "overlayHeightEqualsMedia": true,
+          "overlayAnchoredToMedia": true,
+          "heroAfterDisabled": true,
+          "overlayStartsInkMatchesHeroBg": true,
+          "imageCropUnchanged": true,
+          "textInsideHero": true
+        },
+        "allChecksPass": true,
+        "h1FontSize": "34.32px",
+        "heroBg": "rgb(8, 46, 50)"
+      },
+      "de": {
+        "hero": {
+          "top": 0,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 844
+        },
+        "img": {
+          "top": 0,
+          "bottom": 633,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 633
+        },
+        "media": {
+          "top": 0,
+          "bottom": 633,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 633
+        },
+        "h1": {
+          "top": 563,
+          "bottom": 678.3,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 115.3
+        },
+        "sub": {
+          "top": 694.3,
+          "bottom": 764,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 69.8
+        },
+        "cta": {
+          "top": 776,
+          "bottom": 824,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 48
+        },
+        "mediaAfter": {
+          "content": "\"\"",
+          "top": "0px",
+          "bottom": "0px",
+          "height": "633px",
+          "inset": "0px",
+          "backgroundImage": "linear-gradient(to top, rgb(8, 46, 50) 0%, rgba(8, 46, 50, 0.92) 7%, rgba(8, 46, 50, 0.6) 36%, rgba(0, 0, 0, 0) 71%)"
+        },
+        "checks": {
+          "mediaMatchesImage": true,
+          "overlayPseudoExists": true,
+          "overlayHeightEqualsMedia": true,
+          "overlayAnchoredToMedia": true,
+          "heroAfterDisabled": true,
+          "overlayStartsInkMatchesHeroBg": true,
+          "imageCropUnchanged": true,
+          "textInsideHero": true
+        },
+        "allChecksPass": true,
+        "h1FontSize": "34.32px",
+        "heroBg": "rgb(8, 46, 50)"
+      },
+      "font": {
+        "hero": {
+          "top": 0,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 844
+        },
+        "img": {
+          "top": 0,
+          "bottom": 633,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 633
+        },
+        "media": {
+          "top": 0,
+          "bottom": 633,
+          "left": 0,
+          "right": 390,
+          "width": 390,
+          "height": 633
+        },
+        "h1": {
+          "top": 563,
+          "bottom": 678.3,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 115.3
+        },
+        "sub": {
+          "top": 694.3,
+          "bottom": 764,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 69.8
+        },
+        "cta": {
+          "top": 776,
+          "bottom": 824,
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 48
+        },
+        "mediaAfter": {
+          "content": "\"\"",
+          "top": "0px",
+          "bottom": "0px",
+          "height": "633px",
+          "inset": "0px",
+          "backgroundImage": "linear-gradient(to top, rgb(8, 46, 50) 0%, rgba(8, 46, 50, 0.92) 7%, rgba(8, 46, 50, 0.6) 36%, rgba(0, 0, 0, 0) 71%)"
+        },
+        "checks": {
+          "mediaMatchesImage": true,
+          "overlayPseudoExists": true,
+          "overlayHeightEqualsMedia": true,
+          "overlayAnchoredToMedia": true,
+          "heroAfterDisabled": true,
+          "overlayStartsInkMatchesHeroBg": true,
+          "imageCropUnchanged": true,
+          "textInsideHero": true
+        },
+        "allChecksPass": true,
+        "h1FontSize": "34.32px",
+        "heroBg": "rgb(8, 46, 50)"
+      },
+      "screenshots": {
+        "de": "round3-shots/hero-390-de.png",
+        "font": "round3-shots/hero-390-font.png"
+      }
+    },
+    {
+      "width": 1440,
+      "base": {
+        "hero": {
+          "top": 0,
+          "bottom": 900,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 900
+        },
+        "img": {
+          "top": 0,
+          "bottom": 765,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 765
+        },
+        "media": {
+          "top": 0,
+          "bottom": 765,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 765
+        },
+        "h1": {
+          "top": 569.8,
+          "bottom": 855,
+          "left": 48,
+          "right": 752,
+          "width": 704,
+          "height": 285.2
+        },
+        "sub": {
+          "top": 659,
+          "bottom": 783,
+          "left": 932,
+          "right": 1392,
+          "width": 460,
+          "height": 124
+        },
+        "cta": {
+          "top": 807,
+          "bottom": 855,
+          "left": 932,
+          "right": 1392,
+          "width": 460,
+          "height": 48
+        },
+        "mediaAfter": {
+          "content": "\"\"",
+          "top": "0px",
+          "bottom": "0px",
+          "height": "765px",
+          "inset": "0px",
+          "backgroundImage": "linear-gradient(to top, rgb(8, 46, 50) 0%, rgba(0, 80, 80, 0.6) 11.8%, rgba(0, 0, 0, 0) 17.7%)"
+        },
+        "checks": {
+          "mediaMatchesImage": true,
+          "overlayPseudoExists": true,
+          "overlayHeightEqualsMedia": true,
+          "overlayAnchoredToMedia": true,
+          "heroAfterDisabled": true,
+          "overlayStartsInkMatchesHeroBg": true,
+          "imageCropUnchanged": true,
+          "textInsideHero": true
+        },
+        "allChecksPass": true,
+        "h1FontSize": "86.4192px",
+        "heroBg": "rgb(8, 46, 50)"
+      },
+      "de": {
+        "hero": {
+          "top": 0,
+          "bottom": 900,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 900
+        },
+        "img": {
+          "top": 0,
+          "bottom": 765,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 765
+        },
+        "media": {
+          "top": 0,
+          "bottom": 765,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 765
+        },
+        "h1": {
+          "top": 569.8,
+          "bottom": 855,
+          "left": 48,
+          "right": 752,
+          "width": 704,
+          "height": 285.2
+        },
+        "sub": {
+          "top": 659,
+          "bottom": 783,
+          "left": 932,
+          "right": 1392,
+          "width": 460,
+          "height": 124
+        },
+        "cta": {
+          "top": 807,
+          "bottom": 855,
+          "left": 932,
+          "right": 1392,
+          "width": 460,
+          "height": 48
+        },
+        "mediaAfter": {
+          "content": "\"\"",
+          "top": "0px",
+          "bottom": "0px",
+          "height": "765px",
+          "inset": "0px",
+          "backgroundImage": "linear-gradient(to top, rgb(8, 46, 50) 0%, rgba(0, 80, 80, 0.6) 11.8%, rgba(0, 0, 0, 0) 17.7%)"
+        },
+        "checks": {
+          "mediaMatchesImage": true,
+          "overlayPseudoExists": true,
+          "overlayHeightEqualsMedia": true,
+          "overlayAnchoredToMedia": true,
+          "heroAfterDisabled": true,
+          "overlayStartsInkMatchesHeroBg": true,
+          "imageCropUnchanged": true,
+          "textInsideHero": true
+        },
+        "allChecksPass": true,
+        "h1FontSize": "86.4192px",
+        "heroBg": "rgb(8, 46, 50)"
+      },
+      "font": {
+        "hero": {
+          "top": 0,
+          "bottom": 900,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 900
+        },
+        "img": {
+          "top": 0,
+          "bottom": 765,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 765
+        },
+        "media": {
+          "top": 0,
+          "bottom": 765,
+          "left": 0,
+          "right": 1440,
+          "width": 1440,
+          "height": 765
+        },
+        "h1": {
+          "top": 535.6,
+          "bottom": 855,
+          "left": 48,
+          "right": 752,
+          "width": 704,
+          "height": 319.4
+        },
+        "sub": {
+          "top": 659,
+          "bottom": 783,
+          "left": 932,
+          "right": 1392,
+          "width": 460,
+          "height": 124
+        },
+        "cta": {
+          "top": 807,
+          "bottom": 855,
+          "left": 932,
+          "right": 1392,
+          "width": 460,
+          "height": 48
+        },
+        "mediaAfter": {
+          "content": "\"\"",
+          "top": "0px",
+          "bottom": "0px",
+          "height": "765px",
+          "inset": "0px",
+          "backgroundImage": "linear-gradient(to top, rgb(8, 46, 50) 0%, rgba(0, 80, 80, 0.6) 11.8%, rgba(0, 0, 0, 0) 17.7%)"
+        },
+        "checks": {
+          "mediaMatchesImage": true,
+          "overlayPseudoExists": true,
+          "overlayHeightEqualsMedia": true,
+          "overlayAnchoredToMedia": true,
+          "heroAfterDisabled": true,
+          "overlayStartsInkMatchesHeroBg": true,
+          "imageCropUnchanged": true,
+          "textInsideHero": true
+        },
+        "allChecksPass": true,
+        "h1FontSize": "86.4192px",
+        "heroBg": "rgb(8, 46, 50)"
+      },
+      "screenshots": {
+        "de": "round3-shots/hero-1440-de.png",
+        "font": "round3-shots/hero-1440-font.png"
+      }
+    }
+  ]
+}

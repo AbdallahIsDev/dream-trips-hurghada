@@ -1,0 +1,113 @@
+---
+import { getSite } from "../../data/site";
+import SplitWords from "../SplitWords.astro";
+import Card from "./Card.astro";
+import { DE_COPY, DE_SEGMENTS, EXPLORE_DE, CATS_DE, TRIPS_DE } from "../../i18n";
+import { waLink } from "../../config";
+
+/*
+ * Home trips (layout/grid from the reference dream-trips-hurghada.html
+ * #trips section): stacked head and a 4/3/2/1 column grid of ALL trips
+ * as our Card components. No search box, no sort dropdown, no category
+ * pills. The whole section is hidden when the trip list is empty.
+ */
+const { copy, trips } = getSite();
+
+const CAT_BY_SLUG: Record<string, string> = {
+  "orange-bay-island": "islands",
+  "hula-hula-island": "islands",
+  "eden-island": "islands",
+  "mahmya-island": "islands",
+  "private-speed-boat": "islands",
+  "speed-boat-trip": "islands",
+  "super-safari-baby-lion": "safari",
+  "super-safari": "safari",
+  "private-safari": "safari",
+  "horse-riding": "safari",
+  "diving-two-dives": "diving",
+  "diving-four-dives": "diving",
+  "scuba-diving": "diving",
+  parasailing: "diving",
+  "cairo-trip": "culture",
+  "luxor-karnak-hatshepsut": "culture",
+  "luxor-balloon": "culture",
+  "hurghada-city-tour": "culture",
+  "massage-program": "wellness",
+  "romantic-wedding": "wellness",
+};
+const CATS = [
+  { key: "islands", label: "Islands & Sea" },
+  { key: "safari", label: "Safari & Adventure" },
+  { key: "diving", label: "Diving & Water" },
+  { key: "culture", label: "Culture & City" },
+  { key: "wellness", label: "Wellness & Specials" },
+];
+const catLabel = (key: string) => CATS.find((c) => c.key === key)?.label ?? key;
+
+const cards = trips.map((s) => {
+  const cat = CAT_BY_SLUG[s.slug] ?? "islands";
+  const desc = s.homeDesc ?? s.summary;
+  const de = TRIPS_DE[s.slug];
+  const priceNum = s.price ? Number(String(s.price).match(/\d+/)?.[0] || 0) : 0;
+  return {
+    title: s.title,
+    desc,
+    image: s.image || undefined,
+    alt: s.imageAlt,
+    price: s.price,
+    tag: catLabel(cat),
+    cat,
+    perPerson: /per person/i.test(s.price || ""),
+    deTitle: de?.title,
+    deDesc: de?.desc,
+    deTag: CATS_DE[cat],
+    waHref: waLink(
+      `Hello Dream Trips Hurghada! I'm interested in: ${s.title} (€${priceNum}). Please send me the details.`,
+    ),
+    waTitleEn: s.title,
+    waTitleDe: de?.title ?? s.title,
+    searchText:
+      `${s.title} ${desc} ${catLabel(cat)} ${s.tag ?? ""} ${de?.title ?? ""} ${de?.desc ?? ""} ${CATS_DE[cat] ?? ""}`.toLowerCase(),
+  };
+});
+const h2Text = `${copy.tripsTitleA} ${copy.tripsTitleB}${copy.tripsTitleC}`.trim();
+---
+{trips.length > 0 && (
+<section class="trips trips-explorer" id="trips" aria-label={copy.ariaTrips}>
+  <div class="wrap">
+    <div class="sec-head split trips-head">
+      <div class="sh-l">
+        <p class="label" data-de={DE_COPY.tripsEyebrow}>{copy.tripsEyebrow}</p>
+        <h2><SplitWords text={copy.tripsTitleA} />{" "}<span class="hl"><SplitWords text={copy.tripsTitleB} /></span>{" "}<SplitWords text={copy.tripsTitleC} /><span class="sr" data-de={DE_SEGMENTS.tripsTitle.join(" ")} data-de-segs={JSON.stringify(DE_SEGMENTS.tripsTitle)}>{h2Text}</span></h2>
+      </div>
+      <div class="sh-r">
+        <p class="intro"><SplitWords text={copy.tripsIntro} /><span class="sr" data-de={DE_COPY.tripsIntro}>{copy.tripsIntro.trim()}</span></p>
+      </div>
+    </div>
+
+    <div class="grid trips-grid" id="tripGrid">
+      {cards.map((c) => (
+        <Card
+          title={c.title}
+          desc={c.desc}
+          image={c.image}
+          alt={c.alt}
+          price={c.price}
+          tag={c.tag}
+          cat={c.cat}
+          searchText={c.searchText}
+          perPerson={c.perPerson}
+          deTitle={c.deTitle}
+          deDesc={c.deDesc}
+          deTag={c.deTag}
+          waHref={c.waHref}
+          bookLabel="Inquire"
+          bookDeLabel={EXPLORE_DE.book}
+          waTitleEn={c.waTitleEn}
+          waTitleDe={c.waTitleDe}
+        />
+      ))}
+    </div>
+  </div>
+</section>
+)}

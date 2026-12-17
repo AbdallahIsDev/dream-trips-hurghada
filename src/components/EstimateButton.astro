@@ -1,0 +1,84 @@
+---
+import { getSite } from "../data/site";
+
+/*
+ * The estimate/CTA button (copy slots per use): opens the estimate form by
+ * default (href="#estimate-form" + data-open-estimate; the later modal task
+ * intercepts the click — no mailto no-JS rewrite in the Astro port).
+ *
+ * bx markup is emitted statically (Task 3): the DOM the old bx script built
+ * at runtime — .bx-l[data-label] inside .bl, a twin svg.bx-2 after the arrow
+ * glyph, bx-p on primaries with an icon, bx-s on icon-less ghosts — so the
+ * resting accent context (html.bx :is(.bar,.menu,.hero) .bx-p in site.css)
+ * and the hover roll work without any button script. Dark primaries keep
+ * their ink ground + accent square (html.bx .bx-p.dark); a dark button with
+ * no icon gets no bx classes, exactly as the old script left it.
+ *
+ * Icon name/position come from config per slot (lib/icons.js glyphs); the
+ * caller passes label/iconName/iconPos/slotName for its slot (hero, about,
+ * inspection, …). Defaults are the bar/menu "estimate" slot (Task 2 kept).
+ * "left" sets data-icon="left" and the ported .btn[data-icon="left"] rule
+ * mirrors the box, as today. A ghost WITH an icon is outside the old bx
+ * script's cases (it left such buttons plain); it renders plain here too.
+ */
+interface Props {
+  label?: string;
+  /** German label for the runtime i18n swap (data-de on the label span). */
+  deLabel?: string;
+  /** Extra data-* attrs on the anchor (e.g. WhatsApp trip-message hooks). */
+  dataAttrs?: Record<string, string>;
+  iconName?: string;
+  iconPos?: string;
+  href?: string;
+  variant?: "" | "dark" | "ghost";
+  slotName?: string;
+}
+
+const {
+  variant = "",
+  href = "#estimate-form",
+  slotName = "estimate",
+} = Astro.props;
+const { copy } = getSite();
+const label = Astro.props.label ?? copy.btnEstimate;
+const deLabel = Astro.props.deLabel;
+const dataAttrs = Astro.props.dataAttrs;
+const iconName = String(Astro.props.iconName ?? copy.btnEstimateIcon ?? "none");
+const iconPos = String(Astro.props.iconPos ?? copy.btnEstimateIconPosition ?? "none");
+
+const GLYPHS: Record<string, string> = {
+  "arrow-right": '<path d="M3 8h10M9 4l4 4-4 4"/>',
+  "arrow-up-right": '<path d="M5 11 11 5M6 5h5v5"/>',
+  mail: '<path d="m2 6l6.913 3.917c2.549 1.444 3.625 1.444 6.174 0L22 6"/><path d="M2.016 13.476c.065 3.065.098 4.598 1.229 5.733c1.131 1.136 2.705 1.175 5.854 1.254c1.94.05 3.862.05 5.802 0c3.149-.079 4.723-.118 5.854-1.254c1.131-1.135 1.164-2.668 1.23-5.733c.02-.986.02-1.966 0-2.952c-.066-3.065-.099-4.598-1.23-5.733c-1.131-1.136-2.705-1.175-5.854-1.254a115 115 0 0 0-5.802 0c-3.149.079-4.723.118-5.854 1.254c-1.131 1.135-1.164 2.668-1.23 5.733a69 69 0 0 0 0 2.952Z"/>',
+  calendar: '<path d="M4 6h16v14H4zM8 3v5M16 3v5M4 10h16"/>',
+};
+const GRID16 = new Set(["arrow-right", "arrow-up-right"]);
+
+function iconSvg(name: string): string {
+  const key = String(name || "none").trim();
+  if (key === "phone") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp"/></svg>';
+  if (!GLYPHS[key]) return "";
+  const grid16 = GRID16.has(key);
+  const box = grid16 ? "0 0 16 16" : "0 0 24 24";
+  const sw = grid16 ? "1.6" : "1.8";
+  return '<svg viewBox="' + box + '" fill="none" stroke="currentColor" stroke-width="' + sw + '" stroke-linejoin="round" aria-hidden="true" focusable="false">' + GLYPHS[key] + "</svg>";
+}
+
+/* icons removed from all buttons (owner request): text-only labels */
+const glyph = "";
+const twin = glyph ? glyph.replace("<svg ", '<svg class="bx-2" ') : "";
+const isGhost = variant === "ghost";
+const bxPrimary = !!glyph && !isGhost;
+const bxGhost = isGhost && !glyph;
+const rolled = bxPrimary || bxGhost;
+---
+<a
+  class:list={["btn", variant, bxPrimary && "bx-p", bxGhost && "bx-s"]}
+  href={href}
+  data-open-estimate={href === "#estimate-form" ? "" : undefined}
+  data-icon-slot={slotName}
+  data-icon={iconPos === "left" && glyph ? "left" : undefined}
+  {...dataAttrs}
+>
+  {rolled ? <span class="bl"><span class="bx-l" data-label={label} data-de={deLabel}>{label}</span></span> : <span class="bl" data-de={deLabel}>{label}</span>}{glyph && <i><Fragment set:html={glyph} />{bxPrimary && <Fragment set:html={twin} />}</i>}
+</a>

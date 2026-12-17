@@ -1,0 +1,819 @@
+{
+  "url": "http://localhost:4321/",
+  "timestamp": "2026-12-17T04:49:20.607Z",
+  "header": {
+    "widths": {
+      "320": {
+        "viewport": {
+          "w": 320,
+          "h": 844
+        },
+        "mobile": true,
+        "header": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 312,
+          "width": 304,
+          "height": 56
+        },
+        "bar": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 312,
+          "width": 304,
+          "height": 56
+        },
+        "logo": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 183.1,
+          "width": 175.1,
+          "height": 56
+        },
+        "right": {
+          "top": 8,
+          "bottom": 64,
+          "left": 189.7,
+          "right": 312,
+          "width": 122.3,
+          "height": 56
+        },
+        "barStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "gap": "0px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "6px 10px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "6px 6px 6px 10px",
+          "marginLeft": "6.59375px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 18,
+            "bottom": 54,
+            "left": 270,
+            "right": 306,
+            "width": 36,
+            "height": 36
+          },
+          "display": "grid"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 21.9,
+            "bottom": 50.1,
+            "left": 199.7,
+            "right": 222.5,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 18,
+            "bottom": 36,
+            "left": 69,
+            "right": 173.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 36,
+            "bottom": 54,
+            "left": 69,
+            "right": 173.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-320.png"
+      },
+      "360": {
+        "viewport": {
+          "w": 360,
+          "h": 844
+        },
+        "mobile": true,
+        "header": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 352,
+          "width": 344,
+          "height": 56
+        },
+        "bar": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 352,
+          "width": 344,
+          "height": 56
+        },
+        "logo": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 183.1,
+          "width": 175.1,
+          "height": 56
+        },
+        "right": {
+          "top": 8,
+          "bottom": 64,
+          "left": 229.7,
+          "right": 352,
+          "width": 122.3,
+          "height": 56
+        },
+        "barStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "gap": "0px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "6px 10px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "6px 6px 6px 10px",
+          "marginLeft": "46.5938px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 18,
+            "bottom": 54,
+            "left": 310,
+            "right": 346,
+            "width": 36,
+            "height": 36
+          },
+          "display": "grid"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 21.9,
+            "bottom": 50.1,
+            "left": 239.7,
+            "right": 262.5,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 18,
+            "bottom": 36,
+            "left": 69,
+            "right": 173.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 36,
+            "bottom": 54,
+            "left": 69,
+            "right": 173.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-360.png"
+      },
+      "390": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "mobile": true,
+        "header": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 382,
+          "width": 374,
+          "height": 56
+        },
+        "bar": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 382,
+          "width": 374,
+          "height": 56
+        },
+        "logo": {
+          "top": 8,
+          "bottom": 64,
+          "left": 8,
+          "right": 183.1,
+          "width": 175.1,
+          "height": 56
+        },
+        "right": {
+          "top": 8,
+          "bottom": 64,
+          "left": 259.7,
+          "right": 382,
+          "width": 122.3,
+          "height": 56
+        },
+        "barStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "gap": "0px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "6px 10px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "6px 6px 6px 10px",
+          "marginLeft": "76.5938px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 18,
+            "bottom": 54,
+            "left": 340,
+            "right": 376,
+            "width": 36,
+            "height": 36
+          },
+          "display": "grid"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 21.9,
+            "bottom": 50.1,
+            "left": 269.7,
+            "right": 292.5,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 18,
+            "bottom": 36,
+            "left": 69,
+            "right": 173.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 36,
+            "bottom": 54,
+            "left": 69,
+            "right": 173.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-390.png"
+      },
+      "430": {
+        "viewport": {
+          "w": 430,
+          "h": 844
+        },
+        "mobile": true,
+        "header": {
+          "top": 8,
+          "bottom": 68,
+          "left": 8,
+          "right": 422,
+          "width": 414,
+          "height": 60
+        },
+        "bar": {
+          "top": 8,
+          "bottom": 68,
+          "left": 8,
+          "right": 422,
+          "width": 414,
+          "height": 60
+        },
+        "logo": {
+          "top": 8,
+          "bottom": 68,
+          "left": 8,
+          "right": 188.1,
+          "width": 180.1,
+          "height": 60
+        },
+        "right": {
+          "top": 8,
+          "bottom": 68,
+          "left": 291.7,
+          "right": 422,
+          "width": 130.3,
+          "height": 60
+        },
+        "barStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "gap": "0px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "8px 16px 8px 8px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "0px",
+          "padding": "8px 8px 8px 16px",
+          "marginLeft": "103.594px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 20,
+            "bottom": 56,
+            "left": 378,
+            "right": 414,
+            "width": 36,
+            "height": 36
+          },
+          "display": "grid"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 23.9,
+            "bottom": 52.1,
+            "left": 307.7,
+            "right": 330.5,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 20,
+            "bottom": 38,
+            "left": 68,
+            "right": 172.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 38,
+            "bottom": 56,
+            "left": 68,
+            "right": 172.1,
+            "width": 104.1,
+            "height": 18
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-430.png"
+      },
+      "768": {
+        "viewport": {
+          "w": 768,
+          "h": 900
+        },
+        "mobile": false,
+        "header": {
+          "top": 12,
+          "bottom": 72,
+          "left": 30.7,
+          "right": 737.3,
+          "width": 706.6,
+          "height": 60
+        },
+        "bar": {
+          "top": 12,
+          "bottom": 72,
+          "left": 30.7,
+          "right": 737.3,
+          "width": 706.6,
+          "height": 60
+        },
+        "logo": {
+          "top": 12,
+          "bottom": 72,
+          "left": 30.7,
+          "right": 234,
+          "width": 203.2,
+          "height": 60
+        },
+        "right": {
+          "top": 12,
+          "bottom": 72,
+          "left": 463,
+          "right": 737.3,
+          "width": 274.3,
+          "height": 60
+        },
+        "barStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "4px",
+          "gap": "8px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "padding": "8px 16px 8px 8px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "padding": "8px 8px 8px 16px",
+          "marginLeft": "221.031px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 20,
+            "bottom": 64,
+            "left": 685.3,
+            "right": 729.3,
+            "width": 44,
+            "height": 44
+          },
+          "display": "grid"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 27.9,
+            "bottom": 56.1,
+            "left": 479,
+            "right": 501.8,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 20,
+            "bottom": 42,
+            "left": 90.7,
+            "right": 218,
+            "width": 127.2,
+            "height": 22
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 42,
+            "bottom": 64,
+            "left": 90.7,
+            "right": 218,
+            "width": 127.2,
+            "height": 22
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-768.png"
+      },
+      "1024": {
+        "viewport": {
+          "w": 1024,
+          "h": 900
+        },
+        "mobile": false,
+        "header": {
+          "top": 12,
+          "bottom": 72,
+          "left": 41,
+          "right": 983,
+          "width": 942.1,
+          "height": 60
+        },
+        "bar": {
+          "top": 12,
+          "bottom": 72,
+          "left": 41,
+          "right": 983,
+          "width": 942.1,
+          "height": 60
+        },
+        "logo": {
+          "top": 12,
+          "bottom": 72,
+          "left": 41,
+          "right": 244.2,
+          "width": 203.2,
+          "height": 60
+        },
+        "right": {
+          "top": 12,
+          "bottom": 72,
+          "left": 708.8,
+          "right": 983,
+          "width": 274.3,
+          "height": 60
+        },
+        "barStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "4px",
+          "gap": "8px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "padding": "8px 16px 8px 8px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "padding": "8px 8px 8px 16px",
+          "marginLeft": "456.562px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 20,
+            "bottom": 64,
+            "left": 931,
+            "right": 975,
+            "width": 44,
+            "height": 44
+          },
+          "display": "grid"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 27.9,
+            "bottom": 56.1,
+            "left": 724.8,
+            "right": 747.5,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 20,
+            "bottom": 42,
+            "left": 101,
+            "right": 228.2,
+            "width": 127.2,
+            "height": 22
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 42,
+            "bottom": 64,
+            "left": 101,
+            "right": 228.2,
+            "width": 127.2,
+            "height": 22
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-1024.png"
+      },
+      "1440": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "mobile": false,
+        "header": {
+          "top": 12,
+          "bottom": 72,
+          "left": 48,
+          "right": 1392,
+          "width": 1344,
+          "height": 60
+        },
+        "bar": {
+          "top": 12,
+          "bottom": 72,
+          "left": 48,
+          "right": 1392,
+          "width": 1344,
+          "height": 60
+        },
+        "logo": {
+          "top": 12,
+          "bottom": 72,
+          "left": 48,
+          "right": 251.2,
+          "width": 203.2,
+          "height": 60
+        },
+        "right": {
+          "top": 12,
+          "bottom": 72,
+          "left": 1169.7,
+          "right": 1392,
+          "width": 222.3,
+          "height": 60
+        },
+        "barStyle": {
+          "background": "rgba(0, 0, 0, 0)",
+          "backdropFilter": "none",
+          "borderRadius": "4px",
+          "gap": "8px",
+          "padding": "0px",
+          "maxWidth": "1920px"
+        },
+        "logoStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "padding": "8px 16px 8px 8px",
+          "textWrap": "normal"
+        },
+        "rightStyle": {
+          "background": "rgba(16, 42, 44, 0.8)",
+          "backdropFilter": "blur(10px)",
+          "borderRadius": "4px",
+          "padding": "8px 8px 8px 16px",
+          "marginLeft": "475.641px"
+        },
+        "menuBtn": {
+          "rect": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0,
+            "width": 0,
+            "height": 0
+          },
+          "display": "none"
+        },
+        "langBtn": {
+          "rect": {
+            "top": 27.9,
+            "bottom": 56.1,
+            "left": 1185.7,
+            "right": 1208.5,
+            "width": 22.8,
+            "height": 28.1
+          }
+        },
+        "logoWord": {
+          "rect": {
+            "top": 20,
+            "bottom": 42,
+            "left": 108,
+            "right": 235.2,
+            "width": 127.2,
+            "height": 22
+          },
+          "lines": 1
+        },
+        "logoSub": {
+          "rect": {
+            "top": 42,
+            "bottom": 64,
+            "left": 108,
+            "right": 235.2,
+            "width": 127.2,
+            "height": 22
+          },
+          "lines": 1
+        },
+        "checks": {
+          "singleBarOnMobile": true,
+          "splitIslandsOnTabletDesktop": true,
+          "childrenInsideBar": true,
+          "sameHeightRow": true,
+          "noLogoWrap": true,
+          "noOverlap": true,
+          "noHorizontalOverflow": true
+        },
+        "allChecksPass": true,
+        "screenshot": "round3-shots/header-1440.png"
+      }
+    },
+    "interactions": {
+      "menuOpened": true,
+      "menuClosed": true,
+      "langDe": true,
+      "langBackEn": true
+    }
+  }
+}

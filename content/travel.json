@@ -1,0 +1,175 @@
+{
+  "name": "travel",
+  "label": "Red Sea travel",
+  "pages": {
+    "about": {
+      "on": true,
+      "label": "Our story"
+    },
+    "trips": {
+      "on": true,
+      "label": "Trips"
+    },
+    "projects": {
+      "on": true,
+      "label": "Places"
+    },
+    "reviews": {
+      "on": true,
+      "label": "Guest notes"
+    },
+    "faq": {
+      "on": false,
+      "label": "FAQ"
+    },
+    "areas": {
+      "on": true,
+      "label": "Where we go"
+    },
+    "contact": {
+      "on": true,
+      "label": "Plan a trip"
+    },
+    "privacy": {
+      "on": true,
+      "label": "Privacy"
+    },
+    "terms": {
+      "on": true,
+      "label": "Terms"
+    }
+  },
+  "copy": {
+    "contactTitleA": "Plan",
+    "contactTitleB": " a trip",
+    "contactIntro": "Tell us your dates, your hotel and what you want to see. We answer with the trip, the price and the pickup time.",
+    "contactFormTitle": "Send a note",
+    "contactFormIntro": "The form runs in your browser on this static site. For a same-day trip, call us.",
+    "contactEmailNote": "You can also write to us directly.",
+    "contactDirectionsLabel": "Where we are",
+    "contactPhoneLabel": "Phone",
+    "contactEmailLabel": "Email",
+    "contactAddressLabel": "Base",
+    "contactAreaLabel": "We cover",
+    "contactHoursLabel": "Hours",
+    "contactEmergencyTitle": "Same-day trip?",
+    "aboutValuesTitle": "How we work",
+    "aboutCredentialsTitle": "Good to know",
+    "tripsStepsTitle": "How a trip runs",
+    "estimateStep1Title": "Tell us the day you want",
+    "estimateStep1Desc": "Send your dates, your hotel and what you want to see.",
+    "estimateStep2Title": "We check the boat",
+    "estimateStep2Desc": "We confirm the sea, the guide and the pickup time.",
+    "estimateStep3Title": "We pick you up",
+    "estimateStep3Desc": "We run the day and bring you back to the hotel.",
+    "tripsFaqTitle": "Questions about trips",
+    "faqExcerptLinkLabel": "All questions"
+  },
+  "privacySections": [
+    {
+      "heading": "Who is responsible",
+      "paragraphs": [
+        "{{legalBusinessName}} is responsible for this website. Address: {{legalAddress}}. Email: {{legalEmail}}."
+      ]
+    },
+    {
+      "heading": "The forms",
+      "paragraphs": [
+        "This is a static website. The trip form and the contact form run only in your browser: what you type is not sent to a server and is not stored by the website. To book a trip, call or email the business."
+      ]
+    },
+    {
+      "heading": "What is stored in your browser",
+      "paragraphs": [
+        "The trip form keeps a draft in your browser so a reload does not lose your answers:"
+      ],
+      "items": [
+        "sessionStorage key {{storageKeyPrefix}}-est-draft-v1: the answers you typed, removed when the tab closes.",
+        "localStorage key {{storageKeyPrefix}}-est-closed-until-v1: a record that you closed the form, so it does not open again for 30 days.",
+        "localStorage key {{storageKeyPrefix}}-est-sent-v1: a record that the form was completed in this browser.",
+        "sessionStorage key {{storageKeyPrefix}}-est-invited-v1: a record, for this tab only, that the form was already offered."
+      ],
+      "after": "This website does not set cookies and does not use advertising or analytics trackers. You can clear these values at any time in your browser settings."
+    },
+    {
+      "heading": "Your rights",
+      "paragraphs": [
+        "Because the website does not collect or store your form answers, there is nothing for the business to correct or delete. For anything you sent by phone or email, you can ask {{legalBusinessName}} what it holds by writing to {{legalEmail}}."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "paragraphs": [
+        "This notice is governed by the law of {{legalGoverningLaw}}."
+      ]
+    },
+    {
+      "heading": "Changes",
+      "paragraphs": [
+        "This notice is dated {{legalEffectiveDate}}. When it changes, the date changes."
+      ]
+    }
+  ],
+  "termsSections": [
+    {
+      "heading": "Who we are",
+      "paragraphs": [
+        "This website is operated by {{legalBusinessName}}, {{legalAddress}}, {{legalEmail}}."
+      ]
+    },
+    {
+      "heading": "Using this website",
+      "paragraphs": [
+        "The information here is general. It is not a booking, a quote or a contract."
+      ]
+    },
+    {
+      "heading": "Trips and prices",
+      "paragraphs": [
+        "Prices are shown per trip and can change with the season, the group size and the boat. A booking is agreed in writing with {{legalBusinessName}}."
+      ]
+    },
+    {
+      "heading": "Accuracy",
+      "paragraphs": [
+        "We try to keep the information current, but trips, times and prices can change without notice."
+      ]
+    },
+    {
+      "heading": "Your use",
+      "paragraphs": [
+        "Do not use this website to send unlawful or abusive content, or to try to disrupt the site."
+      ]
+    },
+    {
+      "heading": "Links to other websites",
+      "paragraphs": [
+        "Some links may lead to other websites, for example a review page or a social profile. {{legalBusinessName}} does not control those websites and is not responsible for their content or their privacy practices."
+      ]
+    },
+    {
+      "heading": "Intellectual property",
+      "paragraphs": [
+        "The text, layout and other content of this website belong to {{legalBusinessName}} or are used with permission."
+      ]
+    },
+    {
+      "heading": "Liability",
+      "paragraphs": [
+        "To the extent the law allows, {{legalBusinessName}} is not liable for loss caused only by using this website."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "paragraphs": [
+        "These terms are governed by the law of {{legalGoverningLaw}}."
+      ]
+    },
+    {
+      "heading": "Changes",
+      "paragraphs": [
+        "These terms are dated {{legalEffectiveDate}}."
+      ]
+    }
+  ]
+}

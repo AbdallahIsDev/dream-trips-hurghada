@@ -1,0 +1,129 @@
+---
+/*
+ * Font debug panel (dev tool, not a site feature).
+ *
+ * Enabled only when import.meta.env.DEV (dev server) or the URL carries
+ * ?debug=fonts — checked by the inline script below, which removes the
+ * panel from the DOM when neither holds, so production visitors never see
+ * it. Switching the family sets --font-heading on <html> (the variable the
+ * heading rules in travel.css/home.css/subpages.css use), the line-height
+ * slider sets --lh-factor (a multiplier: 1 = unchanged; each heading rule
+ * computes calc(base-lh * var(--lh-factor))) and the letter-spacing slider
+ * sets --ls-add (added em on top of each rule's base tracking). Choices
+ * persist in localStorage (font-debug-family / -lh / -ls) and are
+ * re-applied immediately when this script runs; after any change the split
+ * words are re-split/re-armed and ScrollTrigger refreshes (debounced) so
+ * triggers stay correct under the new metrics.
+ */
+const fontDebugDev = String(import.meta.env.DEV);
+---
+
+<aside id="font-debug" aria-label="Font debug" style="position:fixed;right:12px;bottom:12px;z-index:9999;width:250px;max-width:calc(100vw - 24px);background:rgb(8 46 50 / 0.94);color:#fbf7ee;border-radius:8px;box-shadow:0 8px 30px rgb(0 0 0 / 0.35);font:13px/1.45 system-ui,sans-serif;padding:10px 12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <strong style="font-size:13px;letter-spacing:0.02em">Font debug</strong>
+    <button id="font-debug-toggle" type="button" aria-label="Toggle font debug panel" aria-expanded="true" style="background:none;border:1px solid rgb(251 247 238 / 0.4);color:inherit;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit">Hide</button>
+  </div>
+  <div id="font-debug-body">
+    <div style="margin-top:10px">
+      <label for="font-debug-family">Font Family</label>
+      <select id="font-debug-family" aria-label="Font Family" style="width:100%;margin-top:4px;padding:5px;border-radius:4px;border:1px solid rgb(251 247 238 / 0.4);background:#0b3a3f;color:inherit;font:inherit">
+        <option value="Sentient">Sentient (default)</option>
+        <option value="Gambetta">Gambetta</option>
+        <option value="Gambarino">Gambarino</option>
+        <option value="Rowan">Rowan</option>
+        <option value="Zodiak">Zodiak</option>
+      </select>
+    </div>
+    <div style="margin-top:10px">
+      <label for="font-debug-lh">Line Height (× base)</label>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+        <input id="font-debug-lh" type="range" min="0.8" max="1.6" step="0.01" value="1" aria-label="Line Height" style="flex:1;min-width:0" />
+        <output id="font-debug-lh-out" aria-label="Line height value">1.00</output>
+        <button id="font-debug-lh-reset" type="button" aria-label="Reset line height" style="background:none;border:1px solid rgb(251 247 238 / 0.4);color:inherit;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit">Reset</button>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label for="font-debug-ls">Letter Spacing (em)</label>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+        <input id="font-debug-ls" type="range" min="-0.08" max="0.1" step="0.005" value="0" aria-label="Letter Spacing" style="flex:1;min-width:0" />
+        <output id="font-debug-ls-out" aria-label="Letter spacing value">0.000em</output>
+        <button id="font-debug-ls-reset" type="button" aria-label="Reset letter spacing" style="background:none;border:1px solid rgb(251 247 238 / 0.4);color:inherit;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit">Reset</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script define:vars={{ fontDebugDev }}>
+(function () {
+  var panel = document.getElementById('font-debug');
+  if (!panel) return;
+  var enabled = false;
+  try {
+    enabled = fontDebugDev === "true" || new URLSearchParams(location.search).get('debug') === 'fonts';
+  } catch (e) {}
+  if (!enabled) { panel.remove(); return; }
+  var root = document.documentElement;
+  var familySel = document.getElementById('font-debug-family');
+  var lhRange = document.getElementById('font-debug-lh');
+  var lhOut = document.getElementById('font-debug-lh-out');
+  var lsRange = document.getElementById('font-debug-ls');
+  var lsOut = document.getElementById('font-debug-ls-out');
+  var refreshTimer = 0;
+  function scheduleRefresh() {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(function () {
+      try { if (window.__resplitAll) window.__resplitAll(false); } catch (e) {}
+      try { if (window.gsap && window.gsap.ScrollTrigger) window.gsap.ScrollTrigger.refresh(); } catch (e) {}
+    }, 50);
+  }
+  function applyFamily(fam) {
+    root.style.setProperty('--font-heading', '"' + fam + '", Georgia, serif');
+  }
+  function applyLh(v) {
+    root.style.setProperty('--lh-factor', String(v));
+    lhOut.textContent = Number(v).toFixed(2);
+  }
+  function applyLs(v) {
+    root.style.setProperty('--ls-add', String(v) + 'em');
+    lsOut.textContent = Number(v).toFixed(3) + 'em';
+  }
+  function store(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  /* restore persisted choices immediately (this script is at body end, so
+     there can be a brief default-font flash in this dev-only tool) */
+  var fam = read('font-debug-family');
+  if (fam && familySel.querySelector('option[value="' + fam + '"]')) { familySel.value = fam; applyFamily(fam); }
+  var lh = read('font-debug-lh');
+  if (lh !== null && lhRange) { lhRange.value = lh; applyLh(lh); }
+  var ls = read('font-debug-ls');
+  if (ls !== null && lsRange) { lsRange.value = ls; applyLs(ls); }
+  familySel.addEventListener('change', function () {
+    applyFamily(familySel.value); store('font-debug-family', familySel.value); scheduleRefresh();
+  });
+  lhRange.addEventListener('input', function () {
+    applyLh(lhRange.value); store('font-debug-lh', lhRange.value); scheduleRefresh();
+  });
+  lsRange.addEventListener('input', function () {
+    applyLs(lsRange.value); store('font-debug-ls', lsRange.value); scheduleRefresh();
+  });
+  document.getElementById('font-debug-lh-reset').addEventListener('click', function () {
+    lhRange.value = '1'; applyLh(1); store('font-debug-lh', '1'); scheduleRefresh();
+  });
+  document.getElementById('font-debug-ls-reset').addEventListener('click', function () {
+    lsRange.value = '0'; applyLs(0); store('font-debug-ls', '0'); scheduleRefresh();
+  });
+  var toggle = document.getElementById('font-debug-toggle');
+  var body = document.getElementById('font-debug-body');
+  toggle.addEventListener('click', function () {
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : '';
+    toggle.setAttribute('aria-expanded', String(!open));
+    toggle.textContent = open ? 'Show' : 'Hide';
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      try { if (window.gsap && window.gsap.ScrollTrigger) window.gsap.ScrollTrigger.refresh(); } catch (e) {}
+    });
+  }
+})();
+</script>

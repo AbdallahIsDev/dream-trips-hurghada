@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CtaSection from "../../components/CtaSection.astro";
+import PageHead from "../../components/subpages/PageHead.astro";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+
+/* Trip areas (lib/pages.js renderAreas): plain text, no map. */
+const { biz, copy, pages, tripAreas } = getSite();
+const pg = pages.areas;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+---
+<BaseLayout title={title} description={pg.description} currentPath="/trip-areas/">
+  <PageHead title={copy.areasTitle} intro={copy.areasIntro} />
+  <section class="wrap">
+    <ul class="plain-list area-list">
+      {tripAreas.map((a) => (
+        <li><strong>{a.name}</strong>{a.text ? ` ${a.text}` : ""}</li>
+      ))}
+    </ul>
+  </section>
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

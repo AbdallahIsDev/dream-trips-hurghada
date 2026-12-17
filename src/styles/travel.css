@@ -1,0 +1,642 @@
+/*
+ * Dream Trips travel layer.
+ * Loaded after the ported chrome CSS: it re-sets the type ramp, the hero,
+ * the trip cards, the price board and the small travel details. Old
+ * section classes are kept so the existing markup and scripts still work.
+ */
+
+body {
+  background: var(--bone);
+  color: var(--ink2);
+  font-family: var(--f2);
+}
+
+h1, h2, h3, h4, .ft-word, .logo .word, .logo .word-sub {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: calc(-0.015em + var(--ls-add, 0em));
+}
+
+.hl { color: var(--lagoon); }
+
+.label {
+  font-family: var(--f2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--accent);
+  color: var(--white);
+  padding: 4px 8px;
+  border-radius: calc(var(--radius) * 2);
+  align-self: flex-start;
+  justify-self: start;
+}
+
+/* stats captions in normal case, not letterspaced microtext */
+section.stats p {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 14px;
+}
+
+/* ---------- hero ---------- */
+.hero.travel-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0;
+  margin: 0;
+  background: var(--ink);
+  color: var(--white);
+  overflow: clip;
+}
+
+/* The media wrapper is the image box itself (85% of the hero, 75% below
+   1100px): the photo fills it and the gradient overlay is its ::after, so the
+   darkening is always derived from and anchored to the rendered image height
+   instead of a fixed/vh --hm band. The hero's own ::after is disabled for
+   this hero below. */
+.travel-hero-media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 85%;
+}
+.travel-hero-media picture { display: block; width: 100%; height: 100%; }
+.travel-hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.travel-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--ink) 0%, rgb(0 80 80 / 0.6) 11.8%, transparent 17.7%);
+}
+
+/* the travel hero owns its own image-height gradient; drop the older
+   full-hero/--hm overlay from home.css (desktop and mobile) */
+.hero.travel-hero::after { content: none; }
+
+.travel-hero-in {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: end;
+  padding-top: clamp(140px, 22vh, 240px);
+  padding-bottom: clamp(72px, 10vh, 120px);
+}
+
+.travel-hero-copy h1 {
+  color: var(--white);
+  /* cqw vs the .wrap hero column: 6.43cqw = 86.4px at the 1440px viewport
+     (1344px container), same as 6vw before; freezes at 96px above a
+     ~1493px container so text tracks the capped layout at zoom-out */
+  font-size: clamp(40px, 6.43cqw, 96px);
+  line-height: calc(1.1 * var(--lh-factor, 1));
+  letter-spacing: calc(-0.04em + var(--ls-add, 0em));
+  text-wrap: balance;
+}
+
+.travel-hero-copy h1 em {
+  color: var(--sun);
+  font-style: normal;
+}
+
+.travel-hero-side { max-width: 460px; margin-left: auto; }
+.travel-hero .sub {
+  color: rgb(255 255 255 / 0.85);
+  font-size: clamp(15px, 1.5cqw, 20px);
+  line-height: 1.55;
+  max-width: 43ch;
+  /* fill the line, then wrap; the global balance rule made the two lines
+     even and left a short first line */
+  text-wrap: pretty;
+}
+.travel-hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 0; }
+/* keep the subtitle visible on phones (base hero hides it ≤640px) */
+@media (max-width: 640px) {
+  .hero.travel-hero .sub { display: block; }
+}
+.travel-hero-link { color: var(--white); border-color: rgb(255 253 247 / 0.45); }
+
+/* ---------- marquee strip (Magic UI-style, CSS engine) ---------- */
+.marquee {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  background: var(--ink);
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  padding: 14px 0;
+  user-select: none;
+}
+.marquee-inner {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: max-content;
+  min-width: 100%;
+  /* uniform trailing margin on every item/separator (no flex gap) so each
+     repeated copy is exactly one period wide and the loop is seamless.
+     Motion is JS-driven (script below Marquee markup): changing the CSS
+     animation-duration on hover recomputes progress and makes the strip
+     jump; the rAF loop lerps its speed factor instead, so hovering slows
+     down with no position jump. */
+  will-change: transform;
+}
+.marquee[data-vertical="true"] { flex-direction: column; padding: 0 14px; }
+.marquee[data-vertical="true"] .marquee-inner {
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+.marquee-item {
+  font-family: var(--f);
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(255 253 247 / 0.85);
+  margin-right: 28px;
+}
+.marquee-sep {
+  color: var(--sun);
+  font-size: 18px;
+  line-height: 1;
+  flex: none;
+  margin-right: 28px;
+}
+.marquee-sep svg {
+  display: block;
+  width: 1.5em;
+  height: 1.5em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-inner { animation: none; }
+}
+
+/* ---------- section heads ---------- */
+.sec-head h2, .hws-head h2, .faq h2, .trips h2, .about h2 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: calc(0.98 * var(--lh-factor, 1));
+  letter-spacing: calc(-0.025em + var(--ls-add, 0em));
+}
+.trips h2, .hws-head h2, .faq h2 { font-size: clamp(36px, 5.35cqw, 74px); }
+@media (min-width: 1024px) { .faq .sec-head h2.faq-seg-title { max-width: 9em; text-wrap: balance; } }
+
+/* ---------- trip explorer (trips) ---------- */
+.trips.trips-explorer {
+  display: block;
+  padding: clamp(64px, 8vw, 88px) 0;
+}
+.trips-head { margin-bottom: 40px; }
+.trips-head .label { margin-bottom: 12px; }
+.sec-head.trips-head h2 { font-size: clamp(30px, 3.92cqw, 43px); max-width: 11em; }
+.trips-head .intro { color: var(--muted); margin-top: 0; font-size: 16px; max-width: 680px; }
+
+.trips .grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+@media (width <= 1250px) {
+  .trips .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width <= 880px) {
+  .trips .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width <= 560px) {
+  .trips .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.trips .card {
+  display: flex; flex-direction: column;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+.trips .card .photo {
+  aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; flex-shrink: 0;
+  background: var(--cream);
+}
+.trips .card .photo img { width: 100%; height: 100%; object-fit: cover; }
+.trips .card-text { padding: 16px 2px 0; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.trips .card-head { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.trips .card h3 {
+  font-family: var(--font-heading); font-weight: 400; font-size: 21px; line-height: calc(1.3 * var(--lh-factor, 1));
+  letter-spacing: calc(-0.005em + var(--ls-add, 0em)); margin: 0; color: var(--ink);
+}
+.trips .card-head > p { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0; }
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 0;
+}
+.card-price {
+  display: flex; flex-direction: column; gap: 2px; color: var(--ink);
+  font-family: var(--font-heading); font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums;
+}
+.card-price small { font-family: var(--f2); font-size: 11px; font-weight: 500; color: var(--muted); }
+.trip-transfer-note { color: rgb(244 234 219 / 0.8); font-size: 13px; margin: 2px 0 14px; }
+/* FAQ eyebrow labels size to their text instead of stretching full width */
+.faq .label { display: inline-flex; align-self: flex-start; }
+
+/* ---------- trips index: price column ---------- */
+.trip-row .trip-price {
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 2.14cqw, 30px);
+  color: var(--lagoon);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stats, about, CTA ---------- */
+.stats { background: var(--ink); color: var(--white); }
+.stats .num { font-family: var(--font-heading); font-size: clamp(34px, 4.72cqw, 68px); line-height: calc(1 * var(--lh-factor, 1)); letter-spacing: calc(-0.04em + var(--ls-add, 0em)); }
+.stats p { color: rgb(255 253 247 / 0.7); max-width: 18ch; }
+
+.about .photo { overflow: hidden; }
+/* intro + description sit together at the top (no sign/button row anymore) */
+.about-text { justify-content: flex-start; }
+.about .photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.cta-sec { background: var(--lagoon); color: var(--white); }
+.cta-sec h2 { font-size: clamp(38px, 5.79cqw, 80px); }
+
+/* ---------- footer ---------- */
+.ft { background: var(--ink); color: var(--cream); }
+.ft-word { color: var(--cream); }
+.ft-word b { color: var(--accent); }
+
+/* ---------- forms ---------- */
+.contact-form input, .contact-form select, .contact-form textarea,
+.est-dialog input, .est-dialog select, .est-dialog textarea {
+  border-radius: 0;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .travel-hero-in { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .travel-hero-side { margin-left: 0; max-width: 640px; }
+  /* smaller screens: photo stops at 75% of the hero height */
+  .travel-hero-media { height: 75%; }
+}
+@media (max-width: 900px) {
+  /* stronger blend over the taller text block, still a share of the image height */
+  .travel-hero-media::after {
+    background: linear-gradient(to top, var(--ink) 0%, rgb(8 46 50 / 0.92) 7%, rgb(8 46 50 / 0.6) 36%, transparent 71%);
+  }
+}
+@media (max-width: 760px) {
+  .travel-hero-copy h1 { font-size: clamp(36px, 10vw, 60px); }
+  .travel-hero-in { padding-top: 120px; padding-bottom: 40px; }
+}
+/* ---------- how it works (booking via WhatsApp) ---------- */
+.travel-how {
+  /* no bottom padding: the phone is cropped flush at the section's bottom
+     edge; the left column carries its own bottom inset instead */
+  padding: clamp(64px, 8vw, 104px) 0 0;
+  background: var(--ink);
+  color: var(--cream);
+}
+/* tighter inner wrapper for this section only: at 1920px the global
+   container left a >200px void between the left copy and the chat card */
+.how2-container { max-width: 1220px; }
+.how2-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 400px);
+  gap: clamp(48px, 6vw, 96px);
+  align-items: stretch;
+}
+.how2-copy {
+  display: flex; flex-direction: column;
+  padding-bottom: clamp(40px, 6vh, 72px);
+}
+.how2-label {
+  color: var(--sun);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.how2-copy h2 {
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(30px, 3.67cqw, 44px);
+  line-height: calc(1.08 * var(--lh-factor, 1));
+  max-width: 24ch;
+}
+.how2-sub {
+  margin: 14px 0 0;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgb(255 253 247 / 0.72);
+  max-width: 48ch;
+}
+.how2-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+/* primary action: lagoon, larger than header CTAs */
+.how2-cta .how2-wa-btn {
+  min-height: 54px;
+  padding: 0 16px;
+  padding-inline: 16px;
+  gap: 16px;
+  background: var(--lagoon);
+  color: var(--white);
+  transition: filter 0.2s ease;
+}
+.how2-cta .how2-wa-btn:hover { filter: brightness(0.9); }
+.how2-cta .how2-wa-btn:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+.how2-cta .how2-wa-btn svg { width: 22px; height: 22px; flex: none; }
+/* secondary action: quiet dark button opening the trip form */
+.how2-plan-btn {
+  min-height: 54px;
+  padding: 0 16px;
+  padding-inline: 16px;
+  gap: 16px;
+  background: #1f4a4d;
+  border: 0;
+  color: var(--white);
+  transition: filter 0.2s ease;
+}
+.how2-plan-btn:hover { filter: brightness(1.18); }
+.how2-plan-btn:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+.how2-plan-btn svg { width: 19px; height: 19px; flex: none; }
+/* booking steps, pinned to the bottom of the left column */
+.how2-steps {
+  --how2-step-gap: clamp(40px, 6vh, 72px);
+  list-style: none;
+  margin: auto 0 0;
+  padding: var(--how2-step-gap) 0 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+/* connector between the icon containers only: spans centre-to-centre of the
+   first/last 56px container at their midline; the opaque containers (z-index
+   above) hide the line behind them */
+.how2-steps::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--how2-step-gap) + 27.5px);
+  left: calc((100% - 48px) / 6);
+  right: calc((100% - 48px) / 6);
+  height: 1px;
+  background: rgb(255 253 247 / 0.25);
+}
+.how2-step {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; position: relative;
+}
+.how2-step-icon {
+  width: 56px; height: 56px; flex: none;
+  border-radius: 12px;
+  background: #17494b;
+  display: grid; place-items: center;
+  position: relative; z-index: 1;
+  color: rgb(246 244 238 / 0.9);
+}
+.how2-step-icon svg { width: 28px; height: 28px; display: block; }
+.how2-step-title {
+  display: block;
+  margin-top: 14px;
+  color: #f6f4ee;
+  font-size: 16.5px; font-weight: 600; line-height: 1.35;
+}
+.how2-step-desc {
+  margin: 6px 0 0;
+  font-size: 14.5px; line-height: 1.5;
+  color: rgb(255 253 247 / 0.62);
+  max-width: 30ch;
+}
+/* sr summary wrapper: display:contents keeps it out of the grid; the div
+   also scopes the i18n .sr handling (it pairs .sr with the parent's .sw) */
+.how2-srwrap { display: contents; }
+/* phone with example conversation: the real frame PNG (transparent screen)
+   sits over the coded screen UI; the wrapper crops the phone at the section
+   bottom edge. Screen geometry measured from device-mockup.png (964x2000):
+   screen hole x 38..926, y 31..1962; corner radius fitted ~130px native;
+   dynamic island x ~388..576, y ~59..132. Used insets overshoot the hole by
+   ~2px native so the opaque bezel (on top) masks the UI edges. */
+.how2-phonewrap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 400px;
+  justify-self: center;
+  align-self: end;
+  margin-bottom: 0;
+  /* visible crop: top 1560/2000 = 78% of the full phone height */
+  aspect-ratio: 964 / 1560;
+}
+.how2-phonebox {
+  container-type: inline-size;
+  --phone-inset-left: 3.73%;
+  --phone-inset-right: 3.63%;
+  --phone-inset-top: 1.45%;
+  --phone-inset-bottom: 1.75%;
+  --phone-radius: 13.3cqw;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  aspect-ratio: 964 / 2000;
+}
+.how2-screenui {
+  position: absolute;
+  inset: var(--phone-inset-top) var(--phone-inset-right) var(--phone-inset-bottom) var(--phone-inset-left);
+  border-radius: var(--phone-radius);
+  overflow: hidden;
+  background: #0f2527;
+  display: flex; flex-direction: column;
+  z-index: 1;
+}
+/* WhatsApp doodle pattern behind the chat (faint, under status/head bars) */
+.how2-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: url(../whatsapp-pattern.png);
+  z-index: -1;
+  opacity: 0.08;
+}
+.how2-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.how2-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  /* the frame must stay registered with the screen UI: never let the global
+     parallax scale (home.css .px-img) apply if it is ever added */
+  scale: none;
+}
+/* status bar: content box centred on the island zone (island top offset
+   ~30px native = 3.11cqw from the screen top, island height ~73px = 7.57cqw;
+   1cqw = 1% of the 964px-native phone width) */
+.how2-statusbar {
+  flex: none;
+  background: #143a3d;
+  height: 10.68cqw;
+  padding-top: 3.11cqw;
+  padding-inline: 7.5%;
+  display: flex; align-items: center; justify-content: space-between;
+  color: #fff;
+}
+.how2-time {
+  font-size: clamp(10.5px, 3.25cqw, 13px);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.how2-status-icons { display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+.how2-status-icons svg { display: block; }
+.how2-ico-signal { width: 17px; height: 11px; }
+.how2-ico-wifi { width: 16px; height: 11px; }
+.how2-ico-battery { width: 25px; height: 11.5px; }
+.how2-chat-head {
+  flex: none;
+  display: flex; align-items: center; gap: 12px;
+  background: #143a3d;
+  border-bottom: 1px solid rgb(255 255 255 / 7%);
+  padding: 8px 14px 10px;
+}
+.how2-head-actions {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 18px;
+  color: rgb(255 255 255 / 0.7);
+  flex: none;
+}
+.how2-head-ico { display: inline-flex; flex: none; }
+.how2-head-ico svg { width: 20px; height: 20px; display: block; }
+.how2-back { display: inline-flex; flex: none; color: rgb(255 255 255 / 0.7); }
+.how2-back svg { width: 20px; height: 20px; }
+.how2-avatar {
+  width: 40px; height: 40px; flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #102a2c;
+}
+.how2-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.how2-who { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.how2-who b { color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.how2-who small { color: rgb(255 255 255 / 0.6); font-size: 12px; }
+.how2-chat-body {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 18px 14px 20px;
+}
+.chat-msg { opacity: 0; transform: translateY(10px); }
+.travel-how.is-inview .chat-msg {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.chat-msg.me {
+  align-self: flex-end;
+  max-width: 82%;
+  background: var(--lagoon);
+  color: #fff;
+  border-radius: 16px 16px 4px 16px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.chat-msg.them {
+  align-self: flex-start;
+  max-width: 85%;
+  background: #1f4a4d;
+  color: #ededed;
+  border-radius: 16px 16px 16px 4px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.chat-msg p { margin: 0; text-wrap: pretty; }
+.chat-msg .chat-meta {
+  display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.7);
+  text-align: right;
+}
+.ticks-wrap { display: inline-flex; color: #53bdeb; }
+.ticks-wrap .ticks { width: 18px; height: 12px; }
+@media (max-width: 1099px) {
+  .how2-top { grid-template-columns: minmax(0, 1fr); }
+  .how2-phonewrap { max-width: 400px; margin-inline: auto; }
+}
+@media (max-width: 767px) {
+  .how2-phonewrap { width: min(320px, 100%); }
+  .how2-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .how2-steps::before {
+    left: 27.5px; right: auto;
+    top: calc(var(--how2-step-gap) + 27.5px);
+    bottom: 27.5px;
+    width: 1px; height: auto;
+  }
+  .how2-step { flex-direction: row; align-items: flex-start; gap: 16px; text-align: left; }
+  .how2-step-title { margin-top: 1px; }
+  .how2-step-desc { max-width: none; }
+}
+/* narrow phones: tighten the chat header so name + call/dots icons fit */
+@container (max-width: 350px) {
+  .how2-chat-head { gap: 8px; padding-inline: 11px; }
+  .how2-back svg { width: 18px; height: 18px; }
+  .how2-avatar { width: 34px; height: 34px; }
+  .how2-who b { font-size: 13px; }
+  .how2-head-actions { gap: 12px; }
+  .how2-head-ico svg { width: 17px; height: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-msg { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- route line ---------- */
+.route-motif { padding: var(--gap) 0; background: var(--bone); }
+.route-in { width: min(100% - 2 * var(--pad), 1360px); margin-inline: auto; }
+.route-motif .sec-head { margin-bottom: clamp(24px, 3vw, 44px); }
+.route-motif h2 { margin: 0; font-size: clamp(30px, 4.24vw, 58px); }
+.route-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--border); }
+.route-step { position: relative; display: flex; gap: 14px; padding: 22px 22px 22px 0; border-bottom: 1px solid var(--border); }
+.route-step + .route-step { border-left: 1px dashed rgb(16 42 44 / 0.22); padding-left: 22px; }
+.route-badge { font-family: var(--font-heading); color: var(--lagoon); font-size: 22px; line-height: 1; }
+.route-step h3 { margin: 0 0 6px; font-size: clamp(18px, 1.7vw, 24px); }
+.route-step p { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- trips index + detail prices ---------- */
+.trip-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.trip-row:has(.trip-thumb) { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+.trip-price-line { margin: 0 0 14px; font-family: var(--font-heading); font-size: clamp(30px, 3.64cqw, 52px); line-height: calc(1 * var(--lh-factor, 1)); color: var(--lagoon); }
+
+@media (max-width: 899px) {
+  .trip-row, .trip-row:has(.trip-thumb) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .trip-row .trip-price { grid-column: 2; grid-row: 2; justify-self: start; font-size: 20px; }
+}
+
+/* ---------- small travel details ---------- */
+@media (max-width: 900px) {
+  .route-step + .route-step { border-left: 0; padding-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trips .card, .trips .card .photo img { transition: none; }
+}

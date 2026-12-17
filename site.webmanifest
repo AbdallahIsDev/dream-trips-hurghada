@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "{{name}}",
+  "short_name": "{{brand}}",
+  "description": "{{desc}}",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "{{themeColor}}",
+  "theme_color": "{{themeColor}}",
+  "lang": "{{manifestLang}}",
+  "categories": [],
+  "icons": [
+    { "src": "assets/icons/icon-192-v1.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

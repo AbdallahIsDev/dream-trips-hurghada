@@ -1,0 +1,28 @@
+---
+import { waLink } from "../config";
+
+/*
+ * The header/menu WhatsApp button (replaces the old phone call button):
+ * chat icon + "WhatsApp" label, linking to the single wa.me entry point in
+ * src/config.ts. The data-wa-* attrs let the i18n script rebuild the href
+ * with a language-appropriate pre-filled message. Markup mirrors the old
+ * PhoneButton (.btn phone + bx-ic/bx-l hover roll).
+ */
+const glyph =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp"/></svg>';
+const twin = glyph.replace("<svg ", '<svg class="bx-2" ');
+---
+<a
+  class="btn phone bx-ph"
+  data-icon-slot="whatsapp"
+  href={waLink()}
+  target="_blank"
+  rel="noopener"
+  aria-label="WhatsApp"
+  data-wa-plain="1"
+  data-wa-title-en="Hello Dream Trips Hurghada! I have a question about a trip."
+  data-wa-title-de="Hallo Dream Trips Hurghada! Ich habe eine Frage zu einem Ausflug."
+>
+  <span class="bx-ic"><Fragment set:html={glyph} /><Fragment set:html={twin} /></span>
+  <span class="bx-l" data-label="WhatsApp">WhatsApp</span>
+</a>

@@ -1,0 +1,1160 @@
+{
+  "slug": "dream-trips",
+  "contentSet": "travel",
+  "pages": {
+    "about": {
+      "on": true,
+      "nav": true,
+      "label": "Our story",
+      "title": "About Dream Trips Hurghada",
+      "description": "A local travel team in Hurghada, running island, sea, desert and Nile trips with clear prices."
+    },
+    "trips": {
+      "on": true,
+      "nav": true,
+      "label": "Trips",
+      "title": "Trips from Hurghada",
+      "description": "Every trip with its price: islands, diving, safari, Luxor, Cairo, boats and the city tour."
+    },
+    "projects": {
+      "on": true,
+      "nav": true,
+      "label": "Places",
+      "title": "Places we go",
+      "description": "The islands, reefs, desert and temples on our routes."
+    },
+    "reviews": {
+      "on": true,
+      "nav": true,
+      "label": "Guest notes",
+      "title": "Guest notes",
+      "description": "Short notes from travellers who spent a day with us."
+    },
+    "faq": {
+      "on": false,
+      "nav": false,
+      "label": "FAQ",
+      "title": "Questions travellers ask",
+      "description": "Prices, pickup, boats and what to bring."
+    },
+    "areas": {
+      "on": true,
+      "nav": true,
+      "label": "Where we go",
+      "title": "Where we go",
+      "description": "Hurghada, the Red Sea islands and the Nile."
+    },
+    "contact": {
+      "on": true,
+      "nav": true,
+      "label": "Plan a trip",
+      "title": "Plan a trip",
+      "description": "Tell us your dates, your hotel and what you want to see."
+    },
+    "privacy": {
+      "on": true,
+      "nav": false,
+      "label": "Privacy",
+      "title": "Privacy notice",
+      "description": "What this static website stores, and what it does not."
+    },
+    "terms": {
+      "on": true,
+      "nav": false,
+      "label": "Terms",
+      "title": "Terms of use",
+      "description": "The terms for using this website."
+    }
+  },
+  "biz": {
+    "slug": "dream-trips",
+    "name": "Dream Trips Hurghada",
+    "brand": "Dream Trips",
+    "founder": "the Dream Trips team",
+    "phone": "+20 10 39472188",
+    "countryCode": "+1",
+    "email": "hello@dreamtripshurghada.example",
+    "url": "https://dreamtripshurghada.example/",
+    "address": "Hurghada, Red Sea, Egypt",
+    "hours": "Every day, 8am to 8pm",
+    "area": "Hurghada, the Red Sea and Upper Egypt",
+    "base": "Hurghada",
+    "reply": "one business day",
+    "seoTitle": "Hurghada Day Trips & Excursions | Dream Trips Hurghada",
+    "desc": "Book island boat trips, diving, desert safaris and Luxor & Cairo tours in Hurghada. Hotel pickup and return transfer included. Easy booking on WhatsApp.",
+    "keywords": [
+      "Hurghada trips",
+      "Orange Bay Island",
+      "Red Sea diving Hurghada",
+      "Hurghada desert safari",
+      "Luxor day trip Hurghada",
+      "Cairo trip Hurghada",
+      "Mahmya Island",
+      "private speed boat Hurghada",
+      "Hurghada city tour",
+      "things to do in Hurghada"
+    ],
+    "ogImage": "assets/images/og-image.jpg",
+    "twitter": "",
+    "hoursSchema": "Mo-Su 08:00-20:00",
+    "priceRange": "€25-€300",
+    "rating": "4.9",
+    "reviews": "214",
+    "roofs": "20",
+    "warranty": "100",
+    "trust1": "Local team in Hurghada",
+    "trust2": "Hotel transfer included",
+    "facebook": "https://www.facebook.com/",
+    "instagram": "https://www.instagram.com/",
+    "youtube": "",
+    "google": "",
+    "x": "",
+    "brandAccent": ".",
+    "category": "Travel and day trips",
+    "schemaType": "TravelAgency",
+    "tripCatalogName": "Trips from Hurghada",
+    "locale": "en_US",
+    "themeColor": "#102A2C",
+    "manifestLang": "en",
+    "manifestCategories": "travel, lifestyle",
+    "storageKeyPrefix": "dreamtrips"
+  },
+  "copy": {
+    "heroBadge": "Hurghada · Red Sea · Egypt",
+    "aboutP1": "Dream Trips is a local team in Hurghada. We know the boats, the reefs, the drivers and the guides, and we put the day together so you don't have to.",
+    "aboutP2": "Most of our guests come back to the same beach bar and ask for the same captain. We keep the groups small, the prices clear, and the pickup at your hotel.",
+    "ctaTitle": "Tell us the kind of day you want.",
+    "ctaSub": "Send a short note. We reply within {{reply}} with the trips that fit, the price and what is included.",
+    "footerLine": "Islands, reefs, desert and the Nile, arranged from Hurghada. Transfer included, one clear price.",
+    "ogAlt": "A Red Sea boat at sunset beside the Dream Trips Hurghada wordmark.",
+    "heroSubtitle": "Island boat trips, diving, desert safaris and tours to Luxor and Cairo. Hotel pickup and return transfer included.",
+    "stat1Label": "On the list",
+    "stat2Label": "Lowest price",
+    "stat3Label": "Ways to spend a day",
+    "stat4Label": "Transfer included",
+    "aboutSignature": "The Dream Trips team",
+    "aboutRole": "Hurghada, Red Sea",
+    "tripsEyebrow": "Trips",
+    "tripsIntro": "Pick by the day you want: a beach, a reef, the desert, or the temples up the Nile.",
+    "trip1Title": "Islands and beaches",
+    "trip1Desc": "Orange Bay, Hula Hula, Eden and Mahmya, with the boat and the beach stop.",
+    "trip2Title": "Sea and diving",
+    "trip2Desc": "Two or four dives, a first scuba dive, dolphins and parasailing.",
+    "trip3Title": "Desert and safari",
+    "trip3Desc": "Quad bikes, Bedouin dinner, the baby lion and private horse riding.",
+    "trip4Title": "Culture and city",
+    "trip4Desc": "Cairo, Luxor, the balloon and the Hurghada city tour.",
+    "tripsPrompt": "Not sure which trip fits?",
+    "howEyebrow": "How it works",
+    "howSub": "Questions about dates, hotels or what to bring? Just ask. Our local team answers in the same chat.",
+    "step1Title": "Send us",
+    "step1Desc": "your date, hotel and the trip you like.",
+    "step2Title": "We confirm",
+    "step2Desc": "the trip, the price and the pickup time.",
+    "step3Title": "We pick you up",
+    "step3Desc": "and bring you back. Round-trip transfer is included.",
+    "baEyebrow": "The price board",
+    "project1Caption": "Orange Bay · Hurghada",
+    "project2Caption": "Reef stop · Giftun",
+    "project3Caption": "Desert camp · Hurghada",
+    "project4Caption": "Temple day · Luxor",
+    "reviewsEyebrow": "Reviews",
+    "reviewsIntro": "Short notes from people who spent a day with us.",
+    "faqEyebrow": "FAQs",
+    "faqIntro": "Straight answers about prices, pickup, boats and what to bring.",
+    "faq1Question": "What does a trip cost?",
+    "faq1Answer": "Prices start at €25 and go up to €300 for a private day or the wedding. Each trip on this site shows its own price, and transfer in Hurghada is included.",
+    "faq2Question": "How long is a trip?",
+    "faq2Answer": "Most trips are a half day or a full day. The boat trips turn around by late afternoon; Cairo and Luxor are long days. We send the exact pickup time when you book.",
+    "faq3Question": "Can I book a private boat?",
+    "faq3Answer": "Yes. The private speed boat is yours for the day, with your own route: Orange Bay, Eden, Hula Hula, the dolphins and White Island.",
+    "faq4Question": "Do I need diving experience?",
+    "faq4Answer": "No. The first scuba dive is guided by an instructor. Certified divers can take the two- or four-dive trips.",
+    "faq5Question": "What if the sea is rough?",
+    "faq5Answer": "The captain watches the sea. If the boat cannot go, we move the trip to another day or return the money.",
+    "faq6Question": "What should I bring?",
+    "faq6Answer": "A towel, sun cream, a hat and your passport for Cairo or Luxor. Water and lunch on the boat are included where the trip lists them.",
+    "dbgVideo": "Video",
+    "dbgSlider": "Slider",
+    "dbgAvif": "AVIF",
+    "footerAboutTitle": "Plan",
+    "footerContactTitle": "Contact",
+    "footerCopyright": "© 2026 Dream Trips Hurghada",
+    "footerPrivacyLabel": "Privacy",
+    "footerTermsLabel": "Terms",
+    "trip1Hint": "Beach and boat day",
+    "trip2Hint": "Reefs and marine life",
+    "trip3Hint": "Dunes and camp",
+    "trip4Hint": "Temples and streets",
+    "heroTitleA": "Unforgettable Day Trips in",
+    "heroTitleB": "Hurghada",
+    "tripsTitleA": "Trips for every kind",
+    "tripsTitleB": "of day",
+    "tripsTitleC": " from Hurghada",
+    "ctaNote": "Transfer included in Hurghada. Prices per person unless the trip says otherwise.",
+    "btnEstimate": "Plan a trip",
+    "btnInspection": "Browse all trips",
+    "btnProjects": "See the places",
+    "btnCallPrefix": "Call ",
+    "btnClose": "Close",
+    "btnBack": "Back",
+    "btnStartOver": "Start Over",
+    "btnContinue": "Continue",
+    "btnSend": "Send My Request",
+    "stat1Value": "20",
+    "stat1Prefix": "",
+    "stat1Suffix": " trips",
+    "stat1Dec": "0",
+    "stat2Value": "25",
+    "stat2Prefix": "",
+    "stat2Suffix": " €",
+    "stat2Dec": "0",
+    "stat3Value": "4",
+    "stat3Prefix": "",
+    "stat3Suffix": " ways",
+    "stat3Dec": "0",
+    "stat4Prefix": "",
+    "stat4Suffix": "%",
+    "stat4Dec": "0",
+    "stat4Value": "100",
+    "howTitleA": "Booking takes one WhatsApp message.",
+    "howTitleB": "",
+    "baTitleA": "Every trip, ",
+    "baTitleB": "one clear price",
+    "baTitleC": ".",
+    "reviewsTitleA": "What",
+    "reviewsTitleB": "travellers",
+    "reviewsTitleC": "say",
+    "faqTitleA": "Questions",
+    "faqTitleB": "travellers ask",
+    "faqTitleC": " about the trips",
+    "ariaStats": "{{brand}} in numbers",
+    "ariaAbout": "About {{brand}}",
+    "ariaTrips": "Trips",
+    "ariaHowWeWork": "How we work",
+    "ariaBeforeAfter": "Before and after",
+    "ariaReviews": "Customer reviews",
+    "ariaFaq": "Frequently asked questions",
+    "ariaCta": "Plan a trip",
+    "ariaFooter": "Site footer",
+    "ariaMainNav": "Main",
+    "ariaMobileNav": "Mobile",
+    "ariaBackTop": "Back to top",
+    "footerTripsTitle": "Trips",
+    "preloaderLabel": "Dream Trips Hurghada",
+    "preloaderNote": "Red Sea route plan",
+    "heroSlide1Alt": "A boat on the Red Sea",
+    "heroSlide2Alt": "Turquoise water off Hurghada",
+    "heroSlide3Alt": "Sunset over the Red Sea",
+    "aboutPhotoAlt": "The Red Sea coast near Hurghada",
+    "trip1Alt": "A beach on Giftun Island",
+    "trip2Alt": "A diver on a Red Sea reef",
+    "trip3Alt": "Desert camp near Hurghada",
+    "trip4Alt": "Temple columns in Luxor",
+    "baPrevLabel": "Previous",
+    "baNextLabel": "Next",
+    "baBeforeTag": "Before",
+    "baAfterTag": "After",
+    "ctaImageAlt": "Sunset over the Red Sea",
+    "baPair1BeforeAlt": "Orange Bay before the boats",
+    "baPair1AfterAlt": "Orange Bay in the afternoon",
+    "baPair2BeforeAlt": "Reef in the morning",
+    "baPair2AfterAlt": "Reef at dusk",
+    "baPair3BeforeAlt": "Desert track",
+    "baPair3AfterAlt": "Desert camp",
+    "baPair4BeforeAlt": "Temple gate",
+    "baPair4AfterAlt": "Temple court",
+    "rvStarsAria": "Five stars",
+    "rv1Alt": "Guest photo: Orange Bay",
+    "rv1Quote": "The boat left on time and the guide knew every reef by name.",
+    "rv1Name": "Marta",
+    "rv1Meta": "Orange Bay · Hurghada",
+    "rv1Initial": "M",
+    "rv1Color": "#177C78",
+    "rv2Alt": "Guest photo: Luxor",
+    "rv2Quote": "Luxor is a long day, but the guide made the temples make sense.",
+    "rv2Name": "Jonas",
+    "rv2Meta": "Luxor trip · Hurghada",
+    "rv2Initial": "J",
+    "rv2Color": "#D9552F",
+    "rv3Alt": "Guest photo: Mahmya",
+    "rv3Quote": "Three trips in one week, each with a clear price and a pickup at the hotel.",
+    "rv3Name": "Leila",
+    "rv3Meta": "Mahmya Island · Hurghada",
+    "rv3Initial": "L",
+    "rv3Color": "#E8A23B",
+    "rv4Quote": "Our kids loved the safari. Dinner in the desert was the best part.",
+    "rv4Name": "Omar",
+    "rv4Meta": "Super Safari · Hurghada",
+    "rv4Initial": "O",
+    "rv4Color": "#102A2C",
+    "rv5Alt": "Guest photo: diving",
+    "rv5Quote": "I had never dived before. The instructor stayed with me the whole time.",
+    "rv5Name": "Hannah",
+    "rv5Meta": "Scuba diving · Hurghada",
+    "rv5Initial": "H",
+    "rv5Color": "#5B6E6C",
+    "formDialogLabel": "Plan your trip",
+    "formStepWord": "Step",
+    "formStepOf": "of",
+    "formStep1Heading": "What kind of day?",
+    "formStep2Heading": "Where are you staying?",
+    "formStep3Heading": "When and how many?",
+    "formStep4Heading": "Your details",
+    "formTripAria": "Trip type",
+    "formTimingAria": "Travel window",
+    "formNojsTitle": "Plan a trip",
+    "formNojsIntro": "This static page has no server. Call or email the business and tell us the trip you want.",
+    "formNameLabel": "Your name",
+    "formPhoneLabel": "Phone",
+    "formEmailLabel": "Email",
+    "formZipLabel": "Hotel or area",
+    "formZipPlaceholder": "Hotel name or district",
+    "formChooseOne": "Choose one",
+    "formTripLabel": "Trip type",
+    "formHomeLabel": "Where you stay",
+    "formHome1": "Hotel",
+    "formHome2": "Resort",
+    "formHome3": "Villa",
+    "formHome4": "Cruise",
+    "formAgeLabel": "How many people?",
+    "formAge1": "1 to 2",
+    "formAge2": "3 to 5",
+    "formAge3": "6 to 10",
+    "formAge4": "More than 10",
+    "formTimingLabel": "When",
+    "formTiming1": "Next week",
+    "formTiming2": "This month",
+    "formTiming3": "Next month",
+    "formTiming4": "Just planning",
+    "formTimingNote": "Dates can be flexible",
+    "formNotesLabel": "Anything else?",
+    "formClaimLabel": "I need the hotel transfer",
+    "formConsentLine": "We only use your details to answer about this trip.",
+    "formErrorTitle": "We couldn't send your request.",
+    "formErrorBefore": "Check your connection and try again. If it keeps failing, call us on ",
+    "formErrorAfter": ".",
+    "formThanksTitle": "Thank you",
+    "formThanksLead": "We have your note. We will reply with the trip, the price and the pickup time.",
+    "formNextLabel": "What happens next",
+    "formNextStep1": "We read your note and check the trips.",
+    "formNextStep2": "We check the boat and the weather.",
+    "formNextStep3": "You get the price and the pickup time.",
+    "formUnavailableText": "This website is currently unavailable.",
+    "formErrTrip": "Choose a trip type.",
+    "formErrZip": "Tell us your hotel or area.",
+    "formErrHome": "Choose where you are staying.",
+    "formErrAge": "Choose a group size.",
+    "formErrTiming": "Choose when you want to travel.",
+    "formErrName": "Enter your name.",
+    "formErrPhone": "Enter a phone number with at least 10 digits.",
+    "formErrEmail": "Check the email address.",
+    "formErrNotes": "Keep the note under 2000 characters.",
+    "formSendingLabel": "Sending",
+    "formHeldLabel": "Request saved",
+    "formHeldTitle": "Request saved",
+    "formHeldLead": "Your request is saved.",
+    "formHeldText": "This business can't respond through this form right now. Please call them directly for the fastest help.",
+    "formUnavailableLabel": "Not available",
+    "formUnavailableTitle": "This form is not available.",
+    "formUnavailableLead": "",
+    "formUnavailableText2": "This business isn't accepting requests through this form right now. Please call them directly.",
+    "formRecapTrip": "Trip: ",
+    "formRecapProperty": "Stay: ",
+    "formRecapZip": " · ",
+    "formRecapAge": "Group: ",
+    "formRecapStart": "When: ",
+    "formRecapClaim": " · transfer",
+    "formRecapPhone": "Phone: ",
+    "formThanksTemplate": "Thanks, %name%.",
+    "formThanksDefault": "Thanks.",
+    "formDuplicateText": "We already have this note. We will reply once.",
+    "formStatusDuplicate": "Already sent",
+    "formStatusSent": "Sent",
+    "formOfflineTitle": "No connection",
+    "formRetryLabel": "Try again",
+    "dbgAria": "Prototype debugging",
+    "dbgHeroType": "Hero type",
+    "dbgSliderLabel": "Slider",
+    "dbgOn": "On",
+    "dbgOff": "Off",
+    "dbgFormat": "Format",
+    "dbgAuto": "Auto",
+    "dbgWebp": "WebP",
+    "dbgSlideLabel": "Slide",
+    "dbgAutoOpenMs": "Auto-open ms",
+    "dbgDesktop": "Desktop",
+    "dbgMobile": "Mobile",
+    "dbgDelayDesktopAria": "Auto-open delay desktop in milliseconds",
+    "dbgDelayMobileAria": "Auto-open delay mobile in milliseconds",
+    "dbgTitle": "Debug",
+    "dbgExpandAria": "Expand debug panel",
+    "btnCallIcon": "phone",
+    "btnCallIconPosition": "left",
+    "btnEstimateIcon": "arrow-right",
+    "btnEstimateIconPosition": "right",
+    "socialFacebookLabel": "{{brand}} on Facebook",
+    "socialInstagramLabel": "{{brand}} on Instagram",
+    "socialYoutubeLabel": "{{brand}} on YouTube",
+    "socialXLabel": "{{brand}} on X",
+    "socialGoogleLabel": "{{brand}} on Google Business",
+    "btnHero": "Browse trips",
+    "btnHeroIcon": "arrow-right",
+    "btnHeroIconPosition": "right",
+    "btnAbout": "Meet the team",
+    "btnAboutIcon": "none",
+    "btnAboutIconPosition": "none",
+    "btnHowIcon": "none",
+    "btnHowIconPosition": "none",
+    "btnCta": "Plan my trip",
+    "btnCtaIcon": "arrow-right",
+    "btnCtaIconPosition": "right",
+    "btnSub": "Plan this trip",
+    "btnSubIcon": "arrow-right",
+    "btnSubIconPosition": "right",
+    "btnProjectsIcon": "none",
+    "btnProjectsIconPosition": "none",
+    "btnInspectionIcon": "arrow-right",
+    "btnInspectionIconPosition": "right",
+    "btnCloseIcon": "none",
+    "btnCloseIconPosition": "none",
+    "btnNextIcon": "arrow-right",
+    "btnNextIconPosition": "right",
+    "btnBackIcon": "none",
+    "btnBackIconPosition": "none",
+    "btnRestartIcon": "none",
+    "btnRestartIconPosition": "none",
+    "btnSendIcon": "none",
+    "btnSendIconPosition": "none",
+    "aboutHeading": "Local team. Real boats. Clear prices.",
+    "tripIncludedTitle": "What is included",
+    "tripProcessTitle": "The route",
+    "tripPriceTitle": "What affects the price",
+    "tripRelatedTitle": "More trips",
+    "tripFaqTitle": "Questions about this trip",
+    "tripViewLabel": "View trip",
+    "projectsTitle": "Places we go",
+    "projectsIntro": "The islands, reefs, desert and temples on our routes.",
+    "projectsAllLabel": "All",
+    "projectsFilterLabel": "Filter places by type",
+    "reviewsPageTitle": "Guest notes",
+    "reviewsLinkLabel": "Read more notes",
+    "faqPageTitle": "Questions travellers ask",
+    "faqPageIntro": "Prices, pickup, boats and what to bring.",
+    "areasTitle": "Where we go",
+    "areasIntro": "Hurghada, the Red Sea islands and the Nile.",
+    "privacyTitle": "Privacy notice",
+    "termsTitle": "Terms of use",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page is not on the site. Use a link below.",
+    "homeLabel": "Stay",
+    "navHowWeWork": "How it works",
+    "step1Fact": "One clear price",
+    "step2Fact": "Local captain",
+    "step3Fact": "Transfer included",
+    "howClosing": "From the pickup to the last stop, we run the day.",
+    "howCtaLabel": "Message us on WhatsApp"
+  },
+  "domain": "https://dreamtripshurghada.example",
+  "vercelProdHost": "dream-trips.example",
+  "indexable": false,
+  "demo": true,
+  "demoNote": "Demo content. Trips and prices follow the operator's list; contact details are placeholders.",
+  "demoValues": [
+    "biz.phone",
+    "biz.email",
+    "biz.founder",
+    "biz.rating",
+    "biz.reviews",
+    "biz.roofs",
+    "biz.warranty",
+    "biz.trust1",
+    "biz.facebook",
+    "biz.instagram",
+    "biz.youtube",
+    "biz.x",
+    "biz.google",
+    "copy.aboutSignature"
+  ],
+  "legal": {
+    "businessName": "Dream Trips Hurghada",
+    "operatorName": "Dream Trips Hurghada",
+    "address": "Hurghada, Red Sea, Egypt",
+    "email": "hello@dreamtripshurghada.example",
+    "effectiveDate": "2026-12-07",
+    "governingLaw": "Egypt"
+  },
+  "lastmod": "2026-12-07",
+  "mail": {
+    "tripReplacement": "Islands and beaches",
+    "tripStorm": "Sea and diving",
+    "tripRepair": "Desert and safari",
+    "tripInspection": "Culture and city",
+    "homeHouse": "Hotel",
+    "homeMulti": "Resort",
+    "homeCommercial": "Villa",
+    "homeOther": "Cruise",
+    "timingAsap": "Next week",
+    "timingMonth": "This month",
+    "timingQuarter": "Next month",
+    "timingPlanning": "Just planning",
+    "ageLabel": "Group size",
+    "emailSubject": "Your Dream Trips request"
+  },
+  "assets": {},
+  "lists": {
+    "footerContact": [
+      {
+        "label": "WhatsApp",
+        "value": "+20 10 39472188",
+        "href": "tel:+15550184400",
+        "icon": "phone"
+      },
+      {
+        "label": "Email",
+        "value": "hello@dreamtripshurghada.example",
+        "href": "mailto:hello@dreamtripshurghada.example",
+        "icon": "mail"
+      },
+      {
+        "label": "Base",
+        "value": "Hurghada, Red Sea",
+        "icon": "pin"
+      },
+      {
+        "label": "Hours",
+        "value": "Every day, 8am to 8pm",
+        "icon": "clock"
+      }
+    ],
+    "offers": [
+      "Islands and beaches",
+      "Sea and diving",
+      "Desert and safari",
+      "Culture and city"
+    ]
+  },
+  "logo": {
+    "type": "svg",
+    "viewBox": "0 0 48 48",
+    "svg": "<circle cx=\"24\" cy=\"15\" r=\"7\" fill=\"currentColor\"/><path d=\"M6 30c6 0 6 4 12 4s6-4 12-4 6 4 12 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"/><path d=\"M6 39c6 0 6 4 12 4s6-4 12-4 6 4 12 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/>"
+  },
+  "about": {
+    "image": "assets/images/travel/about.avif",
+    "values": [
+      {
+        "title": "Local first",
+        "text": "The boats, the drivers and the guides are people we know by name.",
+        "demo": true
+      },
+      {
+        "title": "One price",
+        "text": "The price on the trip is the price you pay. Transfer included in Hurghada.",
+        "demo": true
+      },
+      {
+        "title": "Small groups",
+        "text": "Shared trips stay small, and the private boat is yours.",
+        "demo": true
+      }
+    ]
+  },
+  "trips": [
+    {
+      "slug": "orange-bay-island",
+      "title": "Orange Bay Island",
+      "price": "€25",
+      "tag": "Island",
+      "summary": "The postcard island: pale sand, shallow turquoise water and a boat back before sunset.",
+      "homeDesc": "The postcard island: pale sand, shallow turquoise water and a boat back before sunset.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/orange-bay-island.avif"
+    },
+    {
+      "slug": "hula-hula-island",
+      "title": "Hula Hula Island",
+      "price": "€25",
+      "tag": "Island",
+      "summary": "A quieter island stop with a reef just off the beach.",
+      "homeDesc": "A quieter island stop with a reef just off the beach.",
+      "image": "assets/images/travel/trips/hula-hula-island.avif",
+      "imageAlt": "Giftun island beach",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "super-safari-baby-lion",
+      "title": "Super Safari with Baby Lion",
+      "price": "€50",
+      "tag": "Desert",
+      "summary": "Quad ride into the desert, a Bedouin camp and a stop with the baby lion.",
+      "homeDesc": "Quad ride into the desert, a Bedouin camp and a stop with the baby lion.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Vehicle and desert guide"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/super-safari-baby-lion.avif"
+    },
+    {
+      "slug": "super-safari",
+      "title": "Super Safari",
+      "price": "€35",
+      "tag": "Desert",
+      "summary": "Quad bikes, a camel ride and dinner under the stars.",
+      "homeDesc": "Quad bikes, a camel ride and dinner under the stars.",
+      "image": "assets/images/travel/trips/super-safari.avif",
+      "imageAlt": "Desert safari",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Vehicle and desert guide"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "private-safari",
+      "title": "Private Safari",
+      "price": "€35",
+      "tag": "Desert",
+      "summary": "The same desert route, in your own group and at your own pace.",
+      "homeDesc": "The same desert route, in your own group and at your own pace.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Vehicle and desert guide"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/private-safari.avif"
+    },
+    {
+      "slug": "horse-riding",
+      "title": "Horse Riding (private)",
+      "price": "€40",
+      "tag": "Desert",
+      "summary": "A guided ride on the beach at golden hour.",
+      "homeDesc": "A guided ride on the beach at golden hour.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Vehicle and desert guide"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/horse-riding.avif"
+    },
+    {
+      "slug": "diving-two-dives",
+      "title": "Diving Trip: 2 Dives",
+      "price": "€50",
+      "tag": "Diving",
+      "summary": "Two dives on the Red Sea reefs, with gear and a guide.",
+      "homeDesc": "Two dives on the Red Sea reefs, with gear and a guide.",
+      "image": "assets/images/travel/trips/diving-two-dives.avif",
+      "imageAlt": "Diver on a Red Sea reef",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat, gear and instructor"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "diving-four-dives",
+      "title": "Diving Trip: 4 Dives",
+      "price": "€80",
+      "tag": "Diving",
+      "summary": "A longer day: four dives, more reef, lunch on board.",
+      "homeDesc": "A longer day: four dives, more reef, lunch on board.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat, gear and instructor"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/diving-four-dives.avif"
+    },
+    {
+      "slug": "scuba-diving",
+      "title": "Scuba Diving",
+      "price": "€25",
+      "tag": "Diving",
+      "summary": "A first dive with an instructor, no experience needed.",
+      "homeDesc": "A first dive with an instructor, no experience needed.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat, gear and instructor"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/scuba-diving.avif"
+    },
+    {
+      "slug": "parasailing",
+      "title": "Parasailing",
+      "price": "€25",
+      "tag": "Sea",
+      "summary": "A short flight over the bay, harness and boat crew included.",
+      "homeDesc": "A short flight over the bay, harness and boat crew included.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/parasailing.avif"
+    },
+    {
+      "slug": "cairo-trip",
+      "title": "Cairo Trip",
+      "price": "€200",
+      "tag": "Culture",
+      "summary": "Pyramids, museum and the city, with a guide and a long day on the road.",
+      "homeDesc": "Pyramids, museum and the city, with a guide and a long day on the road.",
+      "image": "assets/images/travel/trips/cairo-trip.avif",
+      "imageAlt": "Cairo city",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "luxor-karnak-hatshepsut",
+      "title": "Luxor Trip (Karnak & Hatshepsut)",
+      "price": "€190",
+      "tag": "Culture",
+      "summary": "The temples on the Nile in one day, with a guide.",
+      "homeDesc": "The temples on the Nile in one day, with a guide.",
+      "image": "assets/images/travel/trips/luxor-karnak-hatshepsut.avif",
+      "imageAlt": "Karnak temple",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "luxor-balloon",
+      "title": "Luxor Trip (Hot Air Balloon)",
+      "price": "€250",
+      "tag": "Culture",
+      "summary": "Sunrise over the Nile from a hot-air balloon, then the temples.",
+      "homeDesc": "Sunrise over the Nile from a hot-air balloon, then the temples.",
+      "image": "assets/images/travel/trips/luxor-balloon.avif",
+      "imageAlt": "Hatshepsut temple",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "eden-island",
+      "title": "Eden Island",
+      "price": "€45",
+      "tag": "Island",
+      "summary": "A small island stop with a reef and a lazy beach day.",
+      "homeDesc": "A small island stop with a reef and a lazy beach day.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/eden-island.avif"
+    },
+    {
+      "slug": "mahmya-island",
+      "title": "Mahmya Island",
+      "price": "€90",
+      "tag": "Island",
+      "summary": "The long beach day: white sand, clear water and lunch.",
+      "homeDesc": "The long beach day: white sand, clear water and lunch.",
+      "image": "assets/images/travel/trips/mahmya-island.avif",
+      "imageAlt": "Mahmya Island",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "private-speed-boat",
+      "title": "Private Speed Boat",
+      "price": "€110 per person",
+      "tag": "Boat",
+      "summary": "Your own boat, your own route: Orange Bay, Eden, Hula Hula, dolphins and White Island.",
+      "homeDesc": "Your own boat, your own route: Orange Bay, Eden, Hula Hula, dolphins and White Island.",
+      "image": "assets/images/travel/trips/private-speed-boat.avif",
+      "imageAlt": "Speed boat on the Red Sea",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "speed-boat-trip",
+      "title": "Speed Boat Trip",
+      "price": "€150",
+      "tag": "Boat",
+      "summary": "Dolphin spotting and snorkelling, a fast run out to the reef.",
+      "homeDesc": "Dolphin spotting and snorkelling, a fast run out to the reef.",
+      "image": "assets/images/travel/trips/speed-boat-trip.avif",
+      "imageAlt": "Dolphins in the Red Sea",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ]
+    },
+    {
+      "slug": "massage-program",
+      "title": "Massage Full Program",
+      "price": "€50",
+      "tag": "Wellness",
+      "summary": "Spa, sauna, jacuzzi, hammam, mask and massage.",
+      "homeDesc": "Spa, sauna, jacuzzi, hammam, mask and massage.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/massage-program.avif"
+    },
+    {
+      "slug": "romantic-wedding",
+      "title": "Romantic Wedding",
+      "price": "€300",
+      "tag": "Wellness",
+      "summary": "A beach setting for a small wedding, arranged with the hotel.",
+      "homeDesc": "A beach setting for a small wedding, arranged with the hotel.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/romantic-wedding.avif"
+    },
+    {
+      "slug": "hurghada-city-tour",
+      "title": "Hurghada City Tour",
+      "price": "€25",
+      "tag": "City",
+      "summary": "New town, old town, the marina, the mosque, the church and the fruit and fish market.",
+      "homeDesc": "New town, old town, the marina, the mosque, the church and the fruit and fish market.",
+      "included": [
+        "Round-trip transfer from your hotel in Hurghada",
+        "Local guide for the day",
+        "Boat or vehicle for the route"
+      ],
+      "priceFactors": [
+        "Group size",
+        "Private or shared boat",
+        "Hotel distance",
+        "Lunch on board"
+      ],
+      "image": "assets/images/travel/trips/hurghada-city-tour.avif"
+    }
+  ],
+  "projects": [
+    {
+      "title": "Orange Bay",
+      "type": "Islands",
+      "location": "Hurghada",
+      "summary": "White sand and shallow water, a short boat ride from the marina.",
+      "image": "assets/images/travel/hero.avif",
+      "imageAlt": "Orange Bay beach"
+    },
+    {
+      "title": "Giftun reef",
+      "type": "Sea",
+      "location": "Giftun Island",
+      "summary": "The reef stop on the island days, with a guide in the water.",
+      "image": "assets/images/travel/trip-island.avif",
+      "imageAlt": "Giftun island beach"
+    },
+    {
+      "title": "Desert camp",
+      "type": "Desert",
+      "location": "Hurghada",
+      "summary": "Quads, a Bedouin dinner and the quiet after the engines stop.",
+      "image": "assets/images/travel/trip-safari.avif",
+      "imageAlt": "Desert safari"
+    },
+    {
+      "title": "Karnak",
+      "type": "Culture",
+      "location": "Luxor",
+      "summary": "The temple day, with a guide who knows the order to walk it.",
+      "image": "assets/images/travel/trip-luxor.avif",
+      "imageAlt": "Karnak temple"
+    },
+    {
+      "title": "Mahmya",
+      "type": "Islands",
+      "location": "Hurghada",
+      "summary": "The long beach day: white sand, clear water and lunch.",
+      "image": "assets/images/travel/trip-mahmya.avif",
+      "imageAlt": "Mahmya island"
+    },
+    {
+      "title": "Speed boat",
+      "type": "Sea",
+      "location": "Red Sea",
+      "summary": "A fast run out to the dolphins and the reef.",
+      "image": "assets/images/travel/trip-boat.avif",
+      "imageAlt": "Speed boat on the Red Sea"
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "The boat left on time and the guide knew every reef by name.",
+      "name": "Marta",
+      "meta": "Orange Bay · Hurghada",
+      "source": "Google",
+      "initial": "M",
+      "color": "#177C78",
+      "demo": true
+    },
+    {
+      "quote": "Luxor is a long day, but the guide made the temples make sense.",
+      "name": "Jonas",
+      "meta": "Luxor trip · Hurghada",
+      "source": "Google",
+      "initial": "J",
+      "color": "#D9552F",
+      "demo": true
+    },
+    {
+      "quote": "Three trips in one week, each with a clear price and a pickup at the hotel.",
+      "name": "Leila",
+      "meta": "Mahmya Island · Hurghada",
+      "source": "Google",
+      "initial": "L",
+      "color": "#E8A23B",
+      "demo": true
+    },
+    {
+      "quote": "Our kids loved the safari. Dinner in the desert was the best part.",
+      "name": "Omar",
+      "meta": "Super Safari · Hurghada",
+      "source": "Google",
+      "initial": "O",
+      "color": "#102A2C",
+      "demo": true
+    },
+    {
+      "quote": "I had never dived before. The instructor stayed with me the whole time.",
+      "name": "Hannah",
+      "meta": "Scuba diving · Hurghada",
+      "source": "Google",
+      "initial": "H",
+      "color": "#5B6E6C",
+      "demo": true
+    }
+  ],
+  "reviewRequestUrl": "",
+  "faqGroups": [
+    {
+      "title": "Prices and pickup",
+      "items": [
+        {
+          "question": "What does a trip cost?",
+          "answer": "Prices start at €25 and go up to €300 for a private day or the wedding. Each trip on this site shows its own price, and transfer in Hurghada is included."
+        },
+        {
+          "question": "Is the hotel transfer included?",
+          "answer": "Yes, for hotels in Hurghada. If you stay outside the city, tell us and we check the distance and the price."
+        }
+      ]
+    },
+    {
+      "title": "On the water",
+      "items": [
+        {
+          "question": "Do I need diving experience?",
+          "answer": "No. The first scuba dive is guided by an instructor. Certified divers can take the two- or four-dive trips."
+        },
+        {
+          "question": "What if the sea is rough?",
+          "answer": "The captain watches the sea. If the boat cannot go, we move the trip to another day or return the money."
+        }
+      ]
+    },
+    {
+      "title": "Before you go",
+      "items": [
+        {
+          "question": "What should I bring?",
+          "answer": "A towel, sun cream, a hat and your passport for Cairo or Luxor. Water and lunch on the boat are included where the trip lists them."
+        },
+        {
+          "question": "Can I book a private boat?",
+          "answer": "Yes. The private speed boat is yours for the day, with your own route: Orange Bay, Eden, Hula Hula, the dolphins and White Island."
+        }
+      ]
+    }
+  ],
+  "tripAreas": [
+    {
+      "name": "Hurghada",
+      "text": "Our base. Pickup from hotels in the city and along the Red Sea coast.",
+      "demo": true
+    },
+    {
+      "name": "Orange Bay",
+      "text": "The island day, a short boat ride from the marina.",
+      "demo": true
+    },
+    {
+      "name": "Giftun and Mahmya",
+      "text": "Reef stops and beach days on the islands off Hurghada.",
+      "demo": true
+    },
+    {
+      "name": "Luxor",
+      "text": "A long day to Karnak, Hatshepsut and the Nile.",
+      "demo": true
+    },
+    {
+      "name": "Cairo",
+      "text": "Pyramids, museum and the city, with a guide.",
+      "demo": true
+    },
+    {
+      "name": "The desert",
+      "text": "Quad routes, Bedouin camps and the quiet after dark.",
+      "demo": true
+    }
+  ],
+  "openingHours": [
+    {
+      "days": "Monday to Sunday",
+      "time": "8am to 8pm"
+    }
+  ],
+  "contact": {
+    "emergencyNote": "For a same-day trip, call us. The office is open every day, 8am to 8pm.",
+    "mapImage": "",
+    "mapAlt": ""
+  },
+  "credentials": [
+    "Local team in Hurghada",
+    "Hotel transfer included",
+    "Clear price before you pay"
+  ]
+}

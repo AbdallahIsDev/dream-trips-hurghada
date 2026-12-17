@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CtaSection from "../../components/CtaSection.astro";
+import SplitWords from "../../components/SplitWords.astro";
+import RouteLine from "../../components/subpages/RouteLine.astro";
+import Faq from "../../components/Faq.astro";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+import { DE_COPY, TRIPS_DE } from "../../i18n";
+
+/*
+ * Trips overview (lib/pages.js renderTrips): the split page title
+ * (tripsTitleA + highlighted B + C) with the intro (.sh-r p, a split
+ * target), one numbered row per configured trip — a thumbnail only when
+ * the trip has an image in config, never an empty photo block — then the
+ * roof-motif estimate steps, the FAQ excerpt (first three questions,
+ * linking /#faq; hidden when there are none) and the CTA band.
+ */
+const { biz, copy, pages, trips, faqGroups } = getSite();
+const pg = pages.trips;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+const h1Text = `${copy.tripsTitleA} ${copy.tripsTitleB} ${copy.tripsTitleC}`.replace(/\s+/g, " ").trim();
+const estimateSteps = [1, 2, 3].map((n) => ({
+  title: copy[`estimateStep${n}Title`] ?? "",
+  text: copy[`estimateStep${n}Desc`] ?? "",
+}));
+const excerpt = faqGroups.flatMap((g) => g.items).slice(0, 3);
+const arrow =
+  '<span class="trip-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>';
+---
+<BaseLayout title={title} description={pg.description} currentPath="/trips/">
+  <section class="wrap trip-open"><div class="sec-head split"><div class="sh-l">
+    <h1 class="page-title"><SplitWords text={copy.tripsTitleA} />{" "}<span class="hl"><SplitWords text={copy.tripsTitleB} /></span>{" "}<SplitWords text={copy.tripsTitleC} /><span class="sr" data-de="Ausflüge für jede Art von Tag ab Hurghada">{h1Text}</span></h1>
+  </div><div class="sh-r">
+    <p class="intro"><SplitWords text={copy.tripsIntro} /><span class="sr" data-de={DE_COPY.tripsIntro}>{copy.tripsIntro.trim()}</span></p>
+  </div></div></section>
+  <section class="wrap">
+    <ol class="trip-index">
+      {trips.map((s, i) => (
+        <li>
+          <a class="trip-row" data-trip-row href={`/trips/${s.slug}/`}>
+            <span class="trip-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div class="trip-row-main">
+              <h2><SplitWords text={s.title} /><span class="sr" data-de={TRIPS_DE[s.slug]?.title}>{s.title.trim()}</span></h2>
+              <p><SplitWords text={s.summary} /><span class="sr" data-de={TRIPS_DE[s.slug]?.desc}>{s.summary.trim()}</span></p>
+            </div>
+            {s.image && (
+              <figure class="photo trip-thumb"><div class="ph l"><img src={s.image.startsWith("/") ? s.image : `/${s.image}`} alt={s.imageAlt} loading="lazy" decoding="async" /></div></figure>
+            )}
+            {s.price && <span class="trip-price"><SplitWords text={s.price} /><span class="sr">{s.price.trim()}</span></span>}
+            <Fragment set:html={arrow} />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <RouteLine steps={estimateSteps} headingId="trip-estimate" heading={copy.tripsStepsTitle} />
+  {excerpt.length > 0 && (
+    <Faq eyebrow={copy.faqEyebrow} title={copy.tripsFaqTitle} items={excerpt} linkHref="/#faq" linkLabel={copy.faqExcerptLinkLabel} />
+  )}
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

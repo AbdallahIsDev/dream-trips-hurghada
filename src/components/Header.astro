@@ -1,0 +1,44 @@
+---
+import { getSite } from "../data/site";
+import Logo from "./Logo.astro";
+import EstimateButton from "./EstimateButton.astro";
+import LangToggle from "./LangToggle.astro";
+import { NAV_ITEMS } from "../i18n";
+import { DE_COPY } from "../i18n";
+
+/*
+ * The fixed header bar: logo, the 5 main nav items (homepage sections),
+ * LangToggle + primary "Plan a Trip" button + hamburger. (No WhatsApp
+ * button in the header; WhatsApp lives in the booking section, footer,
+ * contact page and mobile menu.)
+ */
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const { copy } = getSite();
+const isHome = currentPath === "/";
+const rows = NAV_ITEMS.map((n) => ({
+  path: isHome ? `#${n.anchor}` : `/#${n.anchor}`,
+  label: n.en,
+  de: n.de,
+}));
+---
+<header>
+  <div class="bar">
+    <Logo href={isHome ? "#top" : "/"} />
+    <nav class="links" aria-label={copy.ariaMainNav}>
+      {rows.map((p) => (
+        <a href={p.path} data-de={p.de}>{p.label}</a>
+      ))}
+    </nav>
+    <div class="right">
+      <LangToggle />
+      <EstimateButton deLabel={DE_COPY.btnEstimate} />
+      <button class="menu-btn" type="button" aria-label="Open menu" data-de-aria="Menü öffnen" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+</header>

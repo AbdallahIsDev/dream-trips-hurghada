@@ -1,0 +1,388 @@
+Binary files original/assets/images/travel/device-mockup-400.avif and modified/assets/images/travel/device-mockup-400.avif differ
+Binary files original/assets/images/travel/device-mockup-400.webp and modified/assets/images/travel/device-mockup-400.webp differ
+Binary files original/assets/images/travel/device-mockup-800.avif and modified/assets/images/travel/device-mockup-800.avif differ
+Binary files original/assets/images/travel/device-mockup-800.webp and modified/assets/images/travel/device-mockup-800.webp differ
+diff -ruN original/clients/dream-trips.json modified/clients/dream-trips.json
+--- original/clients/dream-trips.json	2026-12-14 04:27:48.281396400 +0200
++++ modified/clients/dream-trips.json	2026-12-14 13:04:18.016944700 +0200
+@@ -147,12 +147,12 @@
+     "tripsPrompt": "Not sure which trip fits?",
+     "howEyebrow": "How it works",
+     "howSub": "Questions about dates, hotels or what to bring? Just ask. Our local team answers in the same chat.",
+-    "step1Title": "Tell us the day you want",
+-    "step1Desc": "Message us on WhatsApp: your date, hotel and the trip you like.",
+-    "step2Title": "We check the boat",
+-    "step2Desc": "We confirm the trip, the price and the pickup time.",
++    "step1Title": "Send us",
++    "step1Desc": "your date, hotel and the trip you like.",
++    "step2Title": "We confirm",
++    "step2Desc": "the trip, the price and the pickup time.",
+     "step3Title": "We pick you up",
+-    "step3Desc": "We pick you up at the hotel and bring you back.",
++    "step3Desc": "and bring you back. Round-trip transfer is included.",
+     "baEyebrow": "The price board",
+     "project1Caption": "Orange Bay · Hurghada",
+     "project2Caption": "Reef stop · Giftun",
+Binary files original/source-images/device-mockup.png and modified/source-images/device-mockup.png differ
+diff -ruN original/src/components/HowWorkSection.astro modified/src/components/HowWorkSection.astro
+--- original/src/components/HowWorkSection.astro	2026-12-14 12:45:21.062542500 +0200
++++ modified/src/components/HowWorkSection.astro	2026-12-14 13:09:16.722029300 +0200
+@@ -7,9 +7,9 @@
+ /*
+  * Home "How it works": booking via WhatsApp. Left column: eyebrow, headline,
+  * subtitle, WhatsApp + plan-form buttons, and the three booking steps pinned
+- * to the bottom. Right column: a CSS phone with an example WhatsApp
+- * conversation (illustration, aria-hidden; the sr summary after it carries
+- * the same content for assistive tech).
++ * to the bottom. Right column: the real device frame PNG over a coded
++ * WhatsApp screen (illustration, aria-hidden; the sr summary after it
++ * carries the same content for assistive tech).
+  */
+ const { copy } = getSite();
+ const headline = `${copy.howTitleA} ${copy.howTitleB}`.trim();
+@@ -25,12 +25,17 @@
+   "data-wa-title-en": "Hello Dream Trips Hurghada! I would like to book a trip.",
+   "data-wa-title-de": "Hallo Dream Trips Hurghada! Ich möchte einen Ausflug buchen.",
+ };
+-const iconWA = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp"/></svg>';
+-const iconCheck =
+-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+-const iconCar =
+-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1"/><path d="M5 16l1.4-5.2A2 2 0 0 1 8.3 9.3h7.4a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/><path d="M5.5 12.5h13"/></svg>';
+-const stepIcons = [iconWA, iconCheck, iconCar];
++const iconMsg =
++  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="4"/><path d="M8 16v4l4.5-4"/><circle cx="7.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.2" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>';
++const iconCalCheck =
++  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><polyline points="9 14.8 11.2 17 15.2 12.8"/></svg>';
++const iconVan =
++  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 16V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9"/><path d="M15 9h2.6L21 12.6V16"/><path d="M3 16h2.4M8.8 16h5.4M17.6 16H21"/><circle cx="7" cy="17.6" r="1.8"/><circle cx="16.4" cy="17.6" r="1.8"/></svg>';
++const stepIcons = [iconMsg, iconCalCheck, iconVan];
++const iconPhone =
++  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
++const iconDots =
++  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+ const ticks =
+   '<svg class="ticks" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6.5 4 9.5 11 2.5"/><path d="M7 6.5l3 3L17 2.5"/></svg>';
+ const iconPlan =
+@@ -76,16 +81,27 @@
+       </div>
+ 
+       <div class="how2-phonewrap" aria-hidden="true">
+-        <div class="how2-phone">
+-          <div class="how2-screen">
+-            <div class="how2-notch"></div>
++        <div class="how2-phonebox">
++          <div class="how2-screenui">
++            <div class="how2-statusbar">
++              <span class="how2-time">10:09</span>
++              <span class="how2-status-icons">
++                <svg class="how2-ico-signal" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true" focusable="false"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
++                <svg class="how2-ico-wifi" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 5.8a11.5 11.5 0 0 1 15 0"/><path d="M5.4 9a7.4 7.4 0 0 1 9.2 0"/><circle cx="10" cy="12.2" r="1.4" fill="currentColor" stroke="none"/></svg>
++                <svg class="how2-ico-battery" viewBox="0 0 27 13" aria-hidden="true" focusable="false"><rect x="0.8" y="0.8" width="20.5" height="11.4" rx="3.4" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17.3" height="8.2" rx="2" fill="currentColor"/><rect x="23.2" y="4" width="2.6" height="5" rx="1.3" fill="currentColor" fill-opacity="0.5"/></svg>
++              </span>
++            </div>
+             <div class="how2-chat-head">
+               <span class="how2-back"><Fragment set:html={iconBack} /></span>
+-              <span class="how2-avatar"><img src="/assets/icons/favicon.svg" alt="" /></span>
++              <span class="how2-avatar"><img src="/assets/icons/favicon.svg" alt="" data-no-parallax data-no-reveal /></span>
+               <span class="how2-who">
+                 <b>Dream Trips Hurghada</b>
+                 <small data-de="online">online</small>
+               </span>
++              <span class="how2-head-actions">
++                <span class="how2-head-ico"><Fragment set:html={iconPhone} /></span>
++                <span class="how2-head-ico"><Fragment set:html={iconDots} /></span>
++              </span>
+             </div>
+             <div class="how2-chat-body">
+               <div class="chat-msg me">
+@@ -103,6 +119,11 @@
+               </div>
+             </div>
+           </div>
++          <picture class="how2-frame">
++            <source type="image/avif" srcset="/assets/images/travel/device-mockup-400.avif 400w, /assets/images/travel/device-mockup-800.avif 800w" sizes="(max-width: 767px) 320px, 400px" />
++            <source type="image/webp" srcset="/assets/images/travel/device-mockup-400.webp 400w, /assets/images/travel/device-mockup-800.webp 800w" sizes="(max-width: 767px) 320px, 400px" />
++            <img src="/assets/images/travel/device-mockup-800.webp" width="964" height="2000" alt="" aria-hidden="true" loading="lazy" decoding="async" data-no-parallax data-no-reveal />
++          </picture>
+         </div>
+       </div>
+       <div class="how2-srwrap"><p class="sr" data-de="Beispielgespräch: Ein Gast fragt nach Orange Bay Island am Freitag für 2 Personen im Sunrise Resort; Dream Trips Hurghada bestätigt 25 € pro Person mit Abholung um 8:30 Uhr am Hotel und inklusive Hin- und Rücktransfer und bittet um Bestätigung.">Example conversation: a guest asks about Orange Bay Island for Friday for 2 people staying at Sunrise Resort; Dream Trips Hurghada confirms €25 per person with 8:30 AM hotel pickup and round-trip transfer included, and asks to confirm.</p></div>
+diff -ruN original/src/i18n.ts modified/src/i18n.ts
+--- original/src/i18n.ts	2026-12-14 04:50:04.082405500 +0200
++++ modified/src/i18n.ts	2026-12-14 13:04:21.339090100 +0200
+@@ -40,17 +40,15 @@
+   howSub: "Fragen zu Terminen, Hotel oder was Sie mitbringen sollten? Fragen Sie einfach. Unser lokales Team antwortet direkt im Chat.",
+   howClosing: "Vom Abholen bis zum letzten Stopp: Wir kümmern uns um den ganzen Tag.",
+   howCtaLabel: "Per WhatsApp schreiben",
+-  step1Title: "Nennen Sie uns Ihren Wunschtag",
+-  step1Desc:
+-    "Schreiben Sie uns per WhatsApp: Datum, Hotel und Ihr Wunschausflug.",
++  step1Title: "Senden Sie uns",
++  step1Desc: "Ihr Datum, Hotel und den gewünschten Ausflug.",
+   step1Fact: "Ein klarer Preis",
+-  step2Title: "Wir prüfen Boot & Wetter",
+-  step2Desc:
+-    "Wir bestätigen Ausflug, Preis und Abholzeit.",
++  step2Title: "Wir bestätigen",
++  step2Desc: "die Tour, den Preis und die Abholzeit.",
+   step2Fact: "Lokaler Kapitän",
+   step3Title: "Wir holen Sie ab",
+   step3Desc:
+-    "Wir holen Sie am Hotel ab und bringen Sie zurück.",
++    "und bringen Sie zurück. Hin- und Rücktransfer inklusive.",
+   step3Fact: "Transfer inklusive",
+   // reviews
+   reviewsEyebrow: "Gästestimmen",
+diff -ruN original/src/styles/travel.css modified/src/styles/travel.css
+--- original/src/styles/travel.css	2026-12-14 12:45:21.062542500 +0200
++++ modified/src/styles/travel.css	2026-12-14 13:09:16.684278000 +0200
+@@ -208,7 +208,9 @@
+ }
+ /* ---------- how it works (booking via WhatsApp) ---------- */
+ .travel-how {
+-  padding: clamp(64px, 8vw, 104px) 0;
++  /* no bottom padding: the phone is cropped flush at the section's bottom
++     edge; the left column carries its own bottom inset instead */
++  padding: clamp(64px, 8vw, 104px) 0 0;
+   background: var(--ink);
+   color: var(--cream);
+ }
+@@ -217,11 +219,14 @@
+ .how2-container { max-width: 1220px; }
+ .how2-top {
+   display: grid;
+-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 420px);
++  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 400px);
+   gap: clamp(48px, 6vw, 96px);
+   align-items: stretch;
+ }
+-.how2-copy { display: flex; flex-direction: column; }
++.how2-copy {
++  display: flex; flex-direction: column;
++  padding-bottom: clamp(40px, 6vh, 72px);
++}
+ .how2-label {
+   color: var(--sun);
+   font-size: 12.5px;
+@@ -295,93 +300,135 @@
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: 24px;
+ }
++/* connector between the icon containers only: spans centre-to-centre of the
++   first/last 56px container at their midline; the opaque containers (z-index
++   above) hide the line behind them */
+ .how2-steps::before {
+   content: "";
+   position: absolute;
+-  top: calc(var(--how2-step-gap) + 13.5px);
++  top: calc(var(--how2-step-gap) + 27.5px);
+   left: calc((100% - 48px) / 6);
+   right: calc((100% - 48px) / 6);
+   height: 1px;
+-  background: rgb(255 253 247 / 0.28);
++  background: rgb(255 253 247 / 0.25);
+ }
+ .how2-step {
+   display: flex; flex-direction: column; align-items: center;
+   text-align: center; position: relative;
+ }
+ .how2-step-icon {
+-  display: inline-flex; flex: none;
+-  background: var(--ink);
+-  padding: 0 8px;
++  width: 56px; height: 56px; flex: none;
++  border-radius: 12px;
++  background: #17494b;
++  display: grid; place-items: center;
+   position: relative; z-index: 1;
+-  color: #0e7c7b;
++  color: rgb(246 244 238 / 0.9);
+ }
+ .how2-step-icon svg { width: 28px; height: 28px; display: block; }
+ .how2-step-title {
+   display: block;
+   margin-top: 14px;
+-  color: var(--white);
+-  font-size: 16px; font-weight: 600; line-height: 1.35;
++  color: #f6f4ee;
++  font-size: 16.5px; font-weight: 600; line-height: 1.35;
+ }
+ .how2-step-desc {
+   margin: 6px 0 0;
+-  font-size: 14px; line-height: 1.5;
+-  color: rgb(255 253 247 / 0.65);
++  font-size: 14.5px; line-height: 1.5;
++  color: rgb(255 253 247 / 0.62);
+   max-width: 30ch;
+ }
+ /* sr summary wrapper: display:contents keeps it out of the grid; the div
+    also scopes the i18n .sr handling (it pairs .sr with the parent's .sw) */
+ .how2-srwrap { display: contents; }
+-/* phone with example conversation (cropped at the wrapper bottom) */
++/* phone with example conversation: the real frame PNG (transparent screen)
++   sits over the coded screen UI; the wrapper crops the phone at the section
++   bottom edge. Screen geometry measured from device-mockup.png (964x2000):
++   screen hole x 38..926, y 31..1962; corner radius fitted ~130px native;
++   dynamic island x ~388..576, y ~59..132. Used insets overshoot the hole by
++   ~2px native so the opaque bezel (on top) masks the UI edges. */
+ .how2-phonewrap {
+   position: relative;
+   overflow: hidden;
+   width: 100%;
+-  max-width: 420px;
++  max-width: 400px;
+   justify-self: center;
+-  aspect-ratio: 390 / 620;
+-}
+-.how2-phone {
++  align-self: end;
++  margin-bottom: 0;
++  /* visible crop: top 1560/2000 = 78% of the full phone height */
++  aspect-ratio: 964 / 1560;
++}
++.how2-phonebox {
++  container-type: inline-size;
++  --phone-inset-left: 3.73%;
++  --phone-inset-right: 3.63%;
++  --phone-inset-top: 1.45%;
++  --phone-inset-bottom: 1.75%;
++  --phone-radius: 13.3cqw;
+   position: absolute;
+   top: 0; left: 0;
+   width: 100%;
+-  aspect-ratio: 390 / 800;
+-  background: #0b1415;
+-  border-radius: 48px;
+-  padding: 10px;
+-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35), inset 0 0 0 2px rgb(255 255 255 / 0.06);
++  aspect-ratio: 964 / 2000;
+ }
+-.how2-screen {
+-  position: relative;
+-  height: 100%;
+-  border-radius: 38px;
++.how2-screenui {
++  position: absolute;
++  inset: var(--phone-inset-top) var(--phone-inset-right) var(--phone-inset-bottom) var(--phone-inset-left);
++  border-radius: var(--phone-radius);
+   overflow: hidden;
+   background: #143a3d;
+   display: flex; flex-direction: column;
++  z-index: 1;
+ }
+-.how2-notch {
++.how2-frame {
+   position: absolute;
+-  top: 10px; left: 50%;
+-  transform: translateX(-50%);
+-  width: 96px; height: 26px;
+-  border-radius: 999px;
+-  background: #05090a;
+-  z-index: 3;
++  inset: 0;
++  z-index: 2;
++  pointer-events: none;
+ }
+-.how2-notch::after {
+-  content: "";
++.how2-frame img {
+   position: absolute;
+-  right: 12px; top: 50%;
+-  transform: translateY(-50%);
+-  width: 6px; height: 6px;
+-  border-radius: 50%;
+-  background: #1d2f33;
++  inset: 0;
++  width: 100%; height: 100%;
++  display: block;
++  /* the frame must stay registered with the screen UI: never let the global
++     parallax scale (home.css .px-img) apply if it is ever added */
++  scale: none;
++}
++/* status bar: content box centred on the island zone (island top offset
++   ~30px native = 3.11cqw from the screen top, island height ~73px = 7.57cqw;
++   1cqw = 1% of the 964px-native phone width) */
++.how2-statusbar {
++  flex: none;
++  height: 10.68cqw;
++  padding-top: 3.11cqw;
++  padding-inline: 7.5%;
++  display: flex; align-items: center; justify-content: space-between;
++  color: #fff;
++}
++.how2-time {
++  font-size: clamp(10.5px, 3.25cqw, 13px);
++  font-weight: 600;
++  line-height: 1;
++  font-variant-numeric: tabular-nums;
+ }
++.how2-status-icons { display: inline-flex; align-items: center; gap: 6px; color: #fff; }
++.how2-status-icons svg { display: block; }
++.how2-ico-signal { width: 17px; height: 11px; }
++.how2-ico-wifi { width: 16px; height: 11px; }
++.how2-ico-battery { width: 25px; height: 11.5px; }
+ .how2-chat-head {
+   flex: none;
+   display: flex; align-items: center; gap: 12px;
+   background: #1b4447;
+-  padding: 44px 16px 12px;
++  padding: 8px 14px 10px;
+ }
++.how2-head-actions {
++  margin-left: auto;
++  display: inline-flex; align-items: center; gap: 18px;
++  color: rgb(255 255 255 / 0.7);
++  flex: none;
++}
++.how2-head-ico { display: inline-flex; flex: none; }
++.how2-head-ico svg { width: 20px; height: 20px; display: block; }
+ .how2-back { display: inline-flex; flex: none; color: rgb(255 255 255 / 0.7); }
+ .how2-back svg { width: 20px; height: 20px; }
+ .how2-avatar {
+@@ -392,7 +439,7 @@
+ }
+ .how2-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+ .how2-who { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+-.how2-who b { color: #fff; font-size: 15px; font-weight: 600; }
++.how2-who b { color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .how2-who small { color: rgb(255 255 255 / 0.6); font-size: 12px; }
+ .how2-chat-body {
+   display: flex; flex-direction: column; gap: 10px;
+@@ -426,7 +473,7 @@
+   font-size: 14px;
+   line-height: 1.5;
+ }
+-.chat-msg p { margin: 0; }
++.chat-msg p { margin: 0; text-wrap: pretty; }
+ .chat-msg .chat-meta {
+   display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+   margin-top: 6px;
+@@ -445,15 +492,24 @@
+   .how2-phonewrap { width: min(320px, 100%); }
+   .how2-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+   .how2-steps::before {
+-    left: 21.5px; right: auto;
+-    top: calc(var(--how2-step-gap) + 14px);
+-    bottom: 14px;
++    left: 27.5px; right: auto;
++    top: calc(var(--how2-step-gap) + 27.5px);
++    bottom: 27.5px;
+     width: 1px; height: auto;
+   }
+   .how2-step { flex-direction: row; align-items: flex-start; gap: 16px; text-align: left; }
+   .how2-step-title { margin-top: 1px; }
+   .how2-step-desc { max-width: none; }
+ }
++/* narrow phones: tighten the chat header so name + call/dots icons fit */
++@container (max-width: 350px) {
++  .how2-chat-head { gap: 8px; padding-inline: 11px; }
++  .how2-back svg { width: 18px; height: 18px; }
++  .how2-avatar { width: 34px; height: 34px; }
++  .how2-who b { font-size: 13px; }
++  .how2-head-actions { gap: 12px; }
++  .how2-head-ico svg { width: 17px; height: 17px; }
++}
+ @media (prefers-reduced-motion: reduce) {
+   .chat-msg { opacity: 1; transform: none; transition: none; }
+ }

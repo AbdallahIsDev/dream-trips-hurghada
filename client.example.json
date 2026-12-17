@@ -1,0 +1,21 @@
+{
+  "slug": "example-trips",
+  "name": "Example Trips Co.",
+  "brand": "Example Trips",
+  "phone": "(555) 018-4400",
+  "countryCode": "+1",
+  "email": "office@example-trips.com",
+  "address": "Hurghada, Red Sea, Egypt",
+  "hours": "Every day, 8am to 8pm",
+  "area": "Hurghada and the Red Sea",
+  "base": "Hurghada",
+  "reply": "one business day",
+  "rating": "4.9",
+  "reviews": "128",
+  "roofs": "20",
+  "warranty": "100",
+  "facebook": "https://facebook.com/example",
+  "instagram": "",
+  "youtube": "",
+  "google": "https://g.page/example"
+}

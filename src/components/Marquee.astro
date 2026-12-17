@@ -1,0 +1,111 @@
+---
+/*
+ * Infinite marquee strip (Magic UI-style API, ported to Astro):
+ * content is repeated into one track and a CSS animation translates it
+ * by -50% (exactly one copy width when the copy count is even), so the
+ * loop reset is invisible. Speed is the --marquee-duration CSS variable;
+ * hovering switches to --marquee-duration-hover when that variable is set
+ * (pure CSS, no JS). reverse/vertical mirror the Magic UI props.
+ * Decorative: the whole strip is aria-hidden.
+ */
+interface Props {
+  reverse?: boolean;
+  vertical?: boolean;
+  repeat?: number;
+  duration?: string;
+  durationHover?: string;
+  class?: string;
+}
+const { reverse = false, vertical = false, repeat = 4, duration, durationHover, class: className } = Astro.props;
+
+const items: { en: string; de: string }[] = [
+  { en: "Orange Bay Island", de: "Orange Bay Island" },
+  { en: "Hotel pickup included", de: "Hotelabholung inklusive" },
+  { en: "Mahmya Beach", de: "Mahmya Beach" },
+  { en: "Prices in EUR per person", de: "Preise in EUR pro Person" },
+  { en: "Paradise Island", de: "Paradise Island" },
+  { en: "Book easily on WhatsApp", de: "Einfach per WhatsApp buchen" },
+  { en: "Abu Dabbab", de: "Abu Dabbab" },
+  { en: "Local team in Hurghada", de: "Lokales Team in Hurghada" },
+  { en: "Super Safari", de: "Super Safari" },
+  { en: "Round-trip transfer included", de: "Hin- und Rücktransfer inklusive" },
+  { en: "Luxor & Cairo tours", de: "Luxor- & Kairo-Touren" },
+  { en: "Small groups, clear prices", de: "Kleine Gruppen, klare Preise" },
+];
+const copies = Array.from({ length: Math.max(2, repeat) }, (_, i) => i);
+const styleVars = [
+  duration ? `--marquee-duration:${duration}` : "",
+  durationHover ? `--marquee-duration-hover:${durationHover}` : "",
+].filter(Boolean).join("; ");
+---
+<div
+  class:list={["marquee", className]}
+  data-reverse={reverse || undefined}
+  data-vertical={vertical || undefined}
+  data-duration={duration}
+  data-duration-hover={durationHover}
+  data-repeat={copies.length}
+  style={styleVars || undefined}
+  aria-hidden="true"
+>
+  <div class="marquee-inner">
+    {copies.map(() => items.map((item) => (
+      <>
+        <span class="marquee-item"><span data-de={item.de}>{item.en}</span></span>
+        <span class="marquee-sep"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.296 1.924c.24-.656 1.168-.656 1.408 0l.717 1.958a11.25 11.25 0 0 0 6.697 6.697l1.958.717c.657.24.657 1.168 0 1.408l-1.958.717a11.25 11.25 0 0 0-6.697 6.697l-.717 1.958c-.24.657-1.168.657-1.408 0l-.717-1.958a11.25 11.25 0 0 0-6.697-6.697l-1.958-.717c-.656-.24-.656-1.168 0-1.408l1.958-.717a11.25 11.25 0 0 0 6.697-6.697z"/></svg></span>
+      </>
+    )))}
+  </div>
+</div>
+
+<script>
+  // JS-driven marquee motion: the position offset advances every frame and
+  // wraps modulo one copy width, so the loop is seamless. Hover lerps the
+  // speed factor toward duration/durationHover (smooth slow-down, no jump
+  // — unlike swapping the CSS animation-duration, which recomputes progress).
+  document.querySelectorAll(".marquee").forEach((root) => {
+    const inner = root.querySelector(".marquee-inner") as HTMLElement | null;
+    if (!inner || inner.dataset.marqueeInit) return;
+    inner.dataset.marqueeInit = "1";
+    const baseDur = parseFloat(root.dataset.duration || "") || 36;
+    const hoverDur = parseFloat(root.dataset.durationHover || "") || baseDur;
+    const repeat = Math.max(1, parseInt(root.dataset.repeat || "4", 10) || 4);
+    const vertical = root.dataset.vertical === "true";
+    const dir = root.dataset.reverse === "true" ? -1 : 1;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let pos = 0;
+    let factor = 1;
+    let target = 1;
+    let last = 0;
+    let visible = true;
+
+    const copySize = () => {
+      const total = vertical ? inner.scrollHeight : inner.scrollWidth;
+      return total > 0 ? total / repeat : 0;
+    };
+
+    function frame(now: number) {
+      requestAnimationFrame(frame);
+      if (!visible) { last = now; return; }
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+      last = now;
+      if (!dt) return;
+      factor += (target - factor) * Math.min(1, dt * 5);
+      const copy = copySize();
+      if (!copy) return;
+      const speed = copy / baseDur; // px per second at factor 1
+      pos += dir * speed * dt * factor;
+      const wrapped = ((pos % copy) + copy) % copy;
+      inner.style.transform = vertical ? `translateY(${-wrapped}px)` : `translateX(${-wrapped}px)`;
+    }
+
+    root.addEventListener("mouseenter", () => { target = baseDur / hoverDur; });
+    root.addEventListener("mouseleave", () => { target = 1; });
+    new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      last = 0;
+    }).observe(root);
+    requestAnimationFrame(frame);
+  });
+</script>

@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-legacy/
+.astro/
+public/assets/
+
+# local-only source material
+_source-images/
+source-images/
+_source-assets/
+_shots/
+_debug/
+.workbuddy-ai/
+
+# local config and secrets
+client.json
+clients/samples/
+.env
+.env.*
+!.env.example
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.log
+npm-debug.log*
+
+# vercel
+.vercel/
+
+# scratch
+*.tmp
+*.bak
+*.orig
+*.rej
+scratch/

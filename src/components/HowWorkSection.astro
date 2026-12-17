@@ -1,0 +1,158 @@
+---
+import { getSite } from "../data/site";
+import SplitWords from "./SplitWords.astro";
+import Marquee from "./Marquee.astro";
+import { DE_COPY, HOW_HEADLINE_DE } from "../i18n";
+import { waLink } from "../config";
+
+/*
+ * Home "How it works": booking via WhatsApp. Left column: eyebrow, headline,
+ * subtitle, WhatsApp + plan-form buttons, and the three booking steps pinned
+ * to the bottom. Right column: the real device frame PNG over a coded
+ * WhatsApp screen (illustration, aria-hidden; the sr summary after it
+ * carries the same content for assistive tech).
+ */
+const { copy } = getSite();
+const headline = `${copy.howTitleA} ${copy.howTitleB}`.trim();
+const steps = [1, 2, 3].map((n) => ({
+  t: copy[`step${n}Title`] ?? "",
+  deT: DE_COPY[`step${n}Title`],
+  d: copy[`step${n}Desc`] ?? "",
+  deD: DE_COPY[`step${n}Desc`],
+}));
+const waHref = waLink("Hello Dream Trips Hurghada! I would like to book a trip.");
+const waAttrs = {
+  "data-wa-plain": "1",
+  "data-wa-title-en": "Hello Dream Trips Hurghada! I would like to book a trip.",
+  "data-wa-title-de": "Hallo Dream Trips Hurghada! Ich möchte einen Ausflug buchen.",
+};
+const iconMsg =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="4"/><path d="M8 16v4l4.5-4"/><circle cx="7.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.2" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>';
+const iconCalCheck =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><polyline points="9 14.8 11.2 17 15.2 12.8"/></svg>';
+const iconVan =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 16V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9"/><path d="M15 9h2.6L21 12.6V16"/><path d="M3 16h2.4M8.8 16h5.4M17.6 16H21"/><circle cx="7" cy="17.6" r="1.8"/><circle cx="16.4" cy="17.6" r="1.8"/></svg>';
+const stepIcons = [iconMsg, iconCalCheck, iconVan];
+const iconPhone =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+const iconDots =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+const ticks =
+  '<svg class="ticks" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6.5 4 9.5 11 2.5"/><path d="M7 6.5l3 3L17 2.5"/></svg>';
+const iconPlan =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+const iconBack =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+---
+
+<section class="travel-how" id="how-we-work" aria-label={copy.ariaHowWeWork} data-theme="dark">
+  <div class="wrap how2-container">
+    <div class="how2-top">
+      <div class="how2-copy">
+        <p class="how2-label" data-de="So funktioniert’s">How it works</p>
+        <h2><SplitWords text={headline} /><span class="sr" data-de={HOW_HEADLINE_DE}>{headline}</span></h2>
+        <p class="how2-sub"><SplitWords text={copy.howSub} /><span class="sr" data-de={DE_COPY.howSub}>{copy.howSub.trim()}</span></p>
+        <div class="how2-cta">
+          <a
+            class="btn how2-wa-btn"
+            href={waHref}
+            target="_blank"
+            rel="noopener"
+            {...waAttrs}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp" /></svg>
+            <span data-de={DE_COPY.howCtaLabel}>{copy.howCtaLabel}</span>
+          </a>
+          <a class="btn how2-plan-btn" href="#estimate-form" data-open-estimate>
+            <Fragment set:html={iconPlan} />
+            <span data-de="Trip planen">Plan a trip</span>
+          </a>
+        </div>
+        <ol class="how2-steps">
+          {steps.map((s, i) => (
+            <li class="how2-step">
+              <span class="how2-step-icon" aria-hidden="true"><Fragment set:html={stepIcons[i]} /></span>
+              <span class="how2-step-text">
+                <b class="how2-step-title"><SplitWords text={s.t} /><span class="sr" data-de={s.deT}>{s.t.trim()}</span></b>
+                <p class="how2-step-desc"><SplitWords text={s.d} /><span class="sr" data-de={s.deD}>{s.d.trim()}</span></p>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="how2-phonewrap" aria-hidden="true">
+        <div class="how2-phonebox">
+          <div class="how2-screenui">
+            <div class="how2-pattern" aria-hidden="true"></div>
+            <div class="how2-statusbar">
+              <span class="how2-time">10:09</span>
+              <span class="how2-status-icons">
+                <svg class="how2-ico-signal" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true" focusable="false"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                <svg class="how2-ico-wifi" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 5.8a11.5 11.5 0 0 1 15 0"/><path d="M5.4 9a7.4 7.4 0 0 1 9.2 0"/><circle cx="10" cy="12.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+                <svg class="how2-ico-battery" viewBox="0 0 27 13" aria-hidden="true" focusable="false"><rect x="0.8" y="0.8" width="20.5" height="11.4" rx="3.4" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17.3" height="8.2" rx="2" fill="currentColor"/><rect x="23.2" y="4" width="2.6" height="5" rx="1.3" fill="currentColor" fill-opacity="0.5"/></svg>
+              </span>
+            </div>
+            <div class="how2-chat-head">
+              <span class="how2-back"><Fragment set:html={iconBack} /></span>
+              <span class="how2-avatar"><img src="/assets/icons/favicon.svg" alt="" data-no-parallax data-no-reveal /></span>
+              <span class="how2-who">
+                <b>Dream Trips Hurghada</b>
+                <small data-de="online">online</small>
+              </span>
+              <span class="how2-head-actions">
+                <span class="how2-head-ico"><Fragment set:html={iconPhone} /></span>
+                <span class="how2-head-ico"><Fragment set:html={iconDots} /></span>
+              </span>
+            </div>
+            <div class="how2-chat-body">
+              <div class="chat-msg me">
+                <p data-de="Hallo! Wir möchten am Freitag nach Orange Bay Island, 2 Personen. Wir sind im Sunrise Resort 😊">Hi! We'd like Orange Bay Island on Friday, 2 people. Staying at Sunrise Resort 😊</p>
+                <p class="chat-meta"><time>10:02</time><span class="ticks-wrap" set:html={ticks} /></p>
+              </div>
+              <div class="chat-msg them">
+                <p data-de="Hallo! 👋 Tolle Wahl!">Hello! 👋 Great choice!</p>
+                <p data-de="✅ Orange Bay Island">✅ Orange Bay Island</p>
+                <p data-de="📅 Freitag">📅 Friday</p>
+                <p data-de="💶 25 € pro Person">💶 €25 per person</p>
+                <p data-de="🕗 Abholung um 8:30 Uhr von Ihrem Hotel">🕗 Pickup 8:30 AM from your hotel</p>
+                <p data-de="Inklusive Hin- und Rücktransfer. Sollen wir bestätigen?">Round-trip transfer included. Shall we confirm?</p>
+                <p class="chat-meta"><time>10:05</time></p>
+              </div>
+            </div>
+          </div>
+          <picture class="how2-frame">
+            <source type="image/avif" srcset="/assets/images/travel/device-mockup-400.avif 400w, /assets/images/travel/device-mockup-800.avif 800w" sizes="(max-width: 767px) 320px, 400px" />
+            <source type="image/webp" srcset="/assets/images/travel/device-mockup-400.webp 400w, /assets/images/travel/device-mockup-800.webp 800w" sizes="(max-width: 767px) 320px, 400px" />
+            <img src="/assets/images/travel/device-mockup-800.webp" width="964" height="2000" alt="" aria-hidden="true" loading="lazy" decoding="async" data-no-parallax data-no-reveal />
+          </picture>
+        </div>
+      </div>
+      <div class="how2-srwrap"><p class="sr" data-de="Beispielgespräch: Ein Gast fragt nach Orange Bay Island am Freitag für 2 Personen im Sunrise Resort; Dream Trips Hurghada bestätigt 25 € pro Person mit Abholung um 8:30 Uhr am Hotel und inklusive Hin- und Rücktransfer und bittet um Bestätigung.">Example conversation: a guest asks about Orange Bay Island for Friday for 2 people staying at Sunrise Resort; Dream Trips Hurghada confirms €25 per person with 8:30 AM hotel pickup and round-trip transfer included, and asks to confirm.</p></div>
+    </div>
+  </div>
+  <Marquee duration="90s" durationHover="180s" />
+</section>
+
+<script>
+  (() => {
+    const sec = document.getElementById("how-we-work");
+    if (!sec) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sec.classList.add("is-inview");
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            sec.classList.add("is-inview");
+            io.unobserve(sec);
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(sec);
+  })();
+</script>

@@ -1,0 +1,1528 @@
+diff --git a/src/components/MobileMenu.astro b/src/components/MobileMenu.astro
+--- a/src/components/MobileMenu.astro
++++ b/src/components/MobileMenu.astro
+@@ -8,7 +8,7 @@
+ 
+ /*
+  * The open-menu overlay (template's .menu): same 5 nav rows as the header,
+- * each wrapped in the .mk mask / .mi line spans with the --i stagger index.
++ * each wrapped in the .mk mask / .mi line spans; rows reveal together.
+  * No WhatsApp button and no menu-foot row (removed by request).
+  */
+ interface Props {
+@@ -37,7 +37,7 @@
+   </div>
+   <nav aria-label={copy.ariaMobileNav}>
+     {rows.map((p, i) => (
+-      <a href={p.path}><span class="mk" style={`--i:${i}`}><span class="mi" data-de={p.de}>{p.label}</span></span></a>
++      <a href={p.path}><span class="mk"><span class="mi" data-de={p.de}>{p.label}</span></span></a>
+     ))}
+   </nav>
+ </div>
+diff --git a/src/layouts/BaseLayout.astro b/src/layouts/BaseLayout.astro
+--- a/src/layouts/BaseLayout.astro
++++ b/src/layouts/BaseLayout.astro
+@@ -460,6 +460,11 @@
+       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+       if (!window.gsap || !window.ScrollTrigger) { console.warn('[reveal] GSAP/ScrollTrigger did not load (check internet / CDN).'); return; }
+       gsap.registerPlugin(ScrollTrigger);
++      window.__stRefresh = window.__stRefresh || function () {
++        var de = document.documentElement, prev = de.style.scrollBehavior;
++        de.style.scrollBehavior = 'auto';
++        try { ScrollTrigger.refresh(); } finally { de.style.scrollBehavior = prev; }
++      };
+       document.documentElement.classList.add('gsap-ok');
+       var SKIP = '.hero, header, .menu, .est, .ba, .dbg, [data-no-reveal]', seen = new WeakSet();
+       function reveal(el) {
+@@ -472,19 +477,7 @@
+         ScrollTrigger.create({
+           trigger: el, start: 'top 85%', once: true,
+           onEnter: function () {
+-            /* Trips explorer cards stagger left-to-right within their row:
+-               the delay is the card's column index (among visible cards)
+-               times one gap, so 4/3/2/1-column layouts get 3/2/1/0 gaps. */
+-            var delay = 0;
+-            var card = el.closest && el.closest('#tripGrid .card');
+-            var grid = card && document.getElementById('tripGrid');
+-            if (grid) {
+-              var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+-              var vis = [].filter.call(grid.querySelectorAll('.card'), function (c) { return c.style.display !== 'none'; });
+-              var idx = Math.max(0, vis.indexOf(card));
+-              delay = (idx % cols) * 0.08;
+-            }
+-            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, delay: delay, ease: 'power3.inOut',
++            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut',
+               onComplete: function () { el.classList.remove('reveal-img'); gsap.set(el, { clearProps: 'clipPath,webkitClipPath' }); } });
+           }
+         });
+@@ -500,7 +493,7 @@
+       scan(document.body);
+       new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true });
+       if (window.__lenis) window.__lenis.on('scroll', ScrollTrigger.update);
+-      addEventListener('load', function () { ScrollTrigger.refresh(); });
++      addEventListener('load', function () { window.__stRefresh(); });
+     })();
+     </script>
+ 
+@@ -615,9 +608,17 @@
+       }
+       gsap.registerPlugin(ScrollTrigger);
+       var SEL = '.hero h1,.sub,.about-sub,.sign p,.trips h2,.trips .intro,.card h3,.card p,.card-meta,.card-price > span,.card-price small,.travel-how h2,.how2-sub,.how2-step-title,.how2-step-desc,.sec-head h2,.cta-sec h2,.cta-sub,.sec-head .sum,.sh-r p,.sub2,.page-title,.trip-part h2,.how2-copy h2,.rv blockquote p,.who2 strong,.who2 > span,.faq .q,.faq .a p,.cta-sec .micro,.stats p,.route-step h3,.route-step p,.trip-row-main h2,.trip-row-main p,.trip-price,.trip-price-line,.trip-transfer-note';
++      /* Mark split targets before the reveal system picks generic elements:
++         split text owns its own masked-word reveal and must never be wrapped in
++         the generic opacity/transform reveal. */
++      document.querySelectorAll(SEL).forEach(function (el) { el.setAttribute('data-split', ''); });
+       var splitEls = [], splitState = new WeakMap();
+       window.__splitState = splitState;
+       function split(el) {
++        el.setAttribute('data-split', '');
++        var existing = splitState.get(el);
++        if (existing && existing.words && existing.words.length && existing.words[0].isConnected) return existing.words;
++        if (existing) splitState.delete(el);
+         var preSr = el.querySelector('.sr');
+         if (preSr) {
+           var preWords = [].slice.call(el.querySelectorAll('.wi'));
+@@ -651,8 +652,9 @@
+       window.__splitText = split;
+       function unsplit(el, useOriginal) {
+         var rec = splitState.get(el); if (!rec) return;
+-        if (rec.pre) { if (rec.st) { rec.st.kill(); rec.st = null; } splitState.delete(el); return; } /* pre-split markup IS the source; nothing to restore (kill the trigger so a resplit does not orphan it) */
++        if (rec.pre) { if (rec.st) { rec.st.kill(); rec.st = null; } if (rec.tw) { rec.tw.kill(); rec.tw = null; } splitState.delete(el); return; } /* pre-split markup IS the source; nothing to restore (kill trigger/tween so a resplit does not orphan them) */
+         if (rec.st) { rec.st.kill(); rec.st = null; }
++        if (rec.tw) { rec.tw.kill(); rec.tw = null; }
+         /* keep the i18n originals: the recreated .sr in split() starts dataset-free, and without these the next language swap re-captures the CURRENT language as the "original" and sticks there (about-sub round-trip bug) */
+         if (rec.sr && rec.sr.dataset) { var ds = {}; ['oeSegs', 'oeText', 'de', 'deSegs'].forEach(function (k) { if (rec.sr.dataset[k] != null) ds[k] = rec.sr.dataset[k]; }); if (Object.keys(ds).length) el.__srDs = ds; }
+         var values = rec.wraps.map(function (w, i) { return useOriginal ? rec.originals[i] : w.textContent; });
+@@ -663,117 +665,146 @@
+       }
+       function varsFor(el, words) {
+         var vars = { yPercent: 0, duration: .9, ease: 'power3.out', stagger: Math.min(.035, .45 / words.length) };
+-        if (el.matches('.trips .intro')) vars.delay = .25;
++        /* Hero title/sub delays are the pre-existing hero intro sequence; no other
++           element waits for another element. */
++        if (el.closest('.hero')) vars.delay = el.matches('h1') ? .15 : .4;
+         return vars;
+       }
+-      function arm(el, words, started, playing) {
++      function safeRefresh() {
++        if (!window.ScrollTrigger) return;
++        if (window.__stRefresh) window.__stRefresh();
++        else ScrollTrigger.refresh();
++      }
++      function bindTrigger(el, words, rec) {
++        if (rec.st) { rec.st.kill(); rec.st = null; }
++        rec.st = ScrollTrigger.create({
++          trigger: el, start: 'top 90%', once: true,
++          onEnter: function () { play(el); }
++        });
++      }
++      function play(el) {
++        var rec = splitState.get(el); if (!rec || rec.started || !rec.words || !rec.words.length) return;
++        if (rec.st) { rec.st.kill(); rec.st = null; }
++        if (rec.tw) { rec.tw.kill(); rec.tw = null; }
++        rec.started = true; rec.state = 'playing';
++        rec.tw = gsap.to(rec.words, varsFor(el, rec.words));
++        rec.tw.eventCallback('onComplete', function () { rec.state = 'done'; rec.tw = null; });
++      }
++      function arm(el, words, state) {
+         var rec = splitState.get(el); if (!rec) return;
+-        var vars = varsFor(el, words);
+-        rec.started = !!started;
+-        /* footer text is revealed by the footer manager when the footer is
+-           uncovered (see __refreshFooterWords); leave its hidden state alone */
++        /* Footer words are armed by the footer manager (gated on the footer
++           actually being uncovered); leave their state alone here. */
+         if (el.closest('footer')) return;
+-        /* `playing`: the reveal tween was still in flight when a resplit
+-           rebuilt the word spans (boot-time language apply / panel change /
+-           manual toggle). The new spans are fresh nodes at rest, so replay
+-           the reveal from the hidden state instead of snapping to the end
+-           state — this was the reload-at-scroll-position snap: the boot
+-           __resplitAll landed ~100ms after in-view triggers fired. */
+-        if (el.closest('.hero')) {
+-          vars.delay = el.matches('h1') ? .15 : .4;
+-          if (started && !playing) gsap.set(words, { yPercent: 0 });
+-          else { gsap.set(words, { yPercent: 115 }); gsap.to(words, vars); rec.started = true; }
+-          return;
+-        }
+-        if (playing) { gsap.set(words, { yPercent: 115 }); gsap.to(words, vars); rec.started = true; }
+-        else if (started) gsap.set(words, { yPercent: 0 });
+-        else {
+-          gsap.set(words, { yPercent: 115 });
+-          rec.st = ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () { rec.started = true; gsap.to(words, varsFor(el, words)); } });
+-        }
++        if (state === 'done') { gsap.set(words, { yPercent: 0 }); rec.started = true; rec.state = 'done'; return; }
++        gsap.set(words, { yPercent: 115 });
++        rec.started = false; rec.state = 'hidden';
++        if (el.closest('.hero') || state === 'playing') { play(el); return; }
++        bindTrigger(el, words, rec);
+       }
+       window.__resplitAll = function (useOriginal) {
+         splitEls.forEach(function (el) {
+           var rec = splitState.get(el); if (!rec) return;
+-          var started = rec.started;
+-          var playing = !!(rec.words && rec.words.length && gsap.isTweening(rec.words));
++          var state = rec.state || 'hidden';
++          if (state === 'playing' && rec.tw && rec.tw.progress() >= 1) state = 'done';
++          if (rec.st) { rec.st.kill(); rec.st = null; }
++          if (rec.tw) { rec.tw.kill(); rec.tw = null; }
+           unsplit(el, useOriginal);
+           var words = split(el); if (!words.length) return;
+-          arm(el, words, started, playing);
++          arm(el, words, state);
+         });
+         if (window.__refreshFooterWords) window.__refreshFooterWords();
+-        if (window.ScrollTrigger) ScrollTrigger.refresh();
++        safeRefresh();
+       };
+-      /* Gate the initial split+arm on document.fonts.ready: triggers created
+-         before the heading font swaps in measure with fallback metrics, and
+-         on a reload with scroll restoration the browser may already sit at
+-         the restored position — in-view triggers then fire during the first
+-         layout pass and complete before first paint (the reload snap).
+-         split-pending (head script, 3s failsafe) keeps the listed text
+-         hidden until this runs, so there is no flash. (The boot-time
+-         language __resplitAll can still land mid-reveal — fonts.ready
+-         resolves as a microtask before the later language script — so
+-         arm() replays in-flight reveals on the rebuilt spans instead of
+-         snapping them to their end state; see arm().) */
+       function inView(el) {
+         var r = el.getBoundingClientRect();
+         return r.height > 0 && r.top < innerHeight * .9 && r.bottom > 0;
+       }
++      /* One central init: wait for the initial language pass (so it cannot
++         rebuild the split spans mid-reveal), fonts, DOM, and two frames of
++         stable layout; split + hide; refresh ScrollTrigger with smooth scroll
++         temporarily disabled; then play every in-view element together at full
++         duration. Off-screen elements get their own one-shot trigger. Footer
++         items are armed by the footer manager and start together when
++         uncovered (see dt:split-ready). */
+       var splitInit = function () {
+         var inview = [];
+-        document.querySelectorAll(SEL).forEach(function (el) {
+-          if (!el.textContent.trim()) return;
+-          var words = split(el); if (!words.length) return;
+-          gsap.set(words, { yPercent: 115 });
+-          var rec = splitState.get(el);
+-          if (el.closest('footer')) return;
+-          if (el.closest('.hero')) { arm(el, words, false); return; }
+-          if (inView(el)) { rec.started = true; inview.push({ el: el, words: words, rec: rec }); }
+-          else {
+-            rec.st = ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () { rec.started = true; gsap.to(words, varsFor(el, words)); } });
+-          }
+-        });
+-        done();
+-        /* Elements already in the viewport on load/reload play their full
+-           reveal as part of the page-load sequence (staggered in reading
+-           order) instead of being completed by a trigger during first layout. */
+-        if (inview.length) {
+-          inview.sort(function (a, b) { var A = a.el.getBoundingClientRect(), B = b.el.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+-          inview.forEach(function (it, k) {
+-            var vars = varsFor(it.el, it.words);
+-            vars.delay = .08 + k * .06;
+-            gsap.to(it.words, vars);
++        try {
++          document.querySelectorAll(SEL).forEach(function (el) {
++            if (!el.textContent.trim()) return;
++            var words = split(el); if (!words.length) return;
++            var rec = splitState.get(el);
++            if (el.closest('footer')) return;
++            if (rec.started) return;
++            gsap.set(words, { yPercent: 115 });
++            rec.started = false; rec.state = 'hidden';
++            if (el.closest('.hero') || inView(el)) inview.push(el);
++            else bindTrigger(el, words, rec);
++          });
++          safeRefresh();
++          void document.documentElement.offsetWidth;
++        } catch (e) {
++          if (window.console) console.warn('[split] init failed', e);
++        }
++        requestAnimationFrame(function () {
++          inview.forEach(function (el) { play(el); });
++          done();
++          window.__splitReady = true;
++          try { window.dispatchEvent(new Event('dt:split-ready')); } catch (e) {}
++        });
++      };
++      var initStarted = false;
++      function waitI18n(cb) {
++        if (window.__i18nBooted) return cb();
++        var fired = false;
++        function go() { if (fired) return; fired = true; cb(); }
++        window.addEventListener('dt:i18n-boot', go, { once: true });
++        setTimeout(go, 1500);
++      }
++      function scheduleSplitInit() {
++        if (initStarted) return; initStarted = true;
++        function afterDom() {
++          var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
++          ready.then(function () {
++            waitI18n(function () {
++              requestAnimationFrame(function () { requestAnimationFrame(splitInit); });
++            });
+           });
+         }
+-        if (window.ScrollTrigger) ScrollTrigger.refresh();
+-      };
+-      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(splitInit); }
+-      else { splitInit(); }
+-      /* Scroll restoration can land after fonts.ready: play any split target
+-         that is now in the viewport and whose trigger has not fired yet. */
++        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterDom, { once: true });
++        else afterDom();
++      }
++      scheduleSplitInit();
++      /* Scroll restoration can land after init: play any split target that is
++         now in the viewport and has not started yet. */
+       window.__playInViewSplits = function () {
++        if (!window.__splitReady) return;
+         splitEls.forEach(function (el) {
+           var rec = splitState.get(el); if (!rec || rec.started || el.closest('footer')) return;
+           if (!inView(el)) return;
+-          if (rec.st) { rec.st.kill(); rec.st = null; }
+-          rec.started = true;
+-          gsap.to(rec.words, varsFor(el, rec.words));
++          play(el);
+         });
+       };
+-      /* debounced re-split + refresh on resize/orientation so line wraps and
+-         trigger positions stay correct without breaking in-flight reveals */
++      /* debounced trigger re-measure on resize/orientation (word spans survive
++         rewrap; no re-split or replay of completed elements) */
+       var resizeTimer = 0;
+       function relayout() {
+         clearTimeout(resizeTimer);
+         resizeTimer = setTimeout(function () {
+-          try { if (window.__resplitAll) window.__resplitAll(false); else if (window.ScrollTrigger) ScrollTrigger.refresh(); } catch (e) {}
++          try {
++            if (!window.__splitReady) return;
++            safeRefresh();
++            if (window.__playInViewSplits) window.__playInViewSplits();
++          } catch (e) {}
+         }, 150);
+       }
+       addEventListener('resize', relayout);
+       addEventListener('orientationchange', relayout);
+       function afterLoad() {
+-        try { if (window.ScrollTrigger) ScrollTrigger.refresh(); } catch (e) {}
+-        if (window.__playInViewSplits) window.__playInViewSplits();
++        try {
++          if (!window.__splitReady) return;
++          safeRefresh();
++          if (window.__playInViewSplits) window.__playInViewSplits();
++        } catch (e) {}
+       }
+       addEventListener('load', function () { afterLoad(); setTimeout(afterLoad, 120); requestAnimationFrame(function () { requestAnimationFrame(afterLoad); }); });
+       addEventListener('pageshow', function () { afterLoad(); setTimeout(afterLoad, 120); });
+@@ -810,15 +841,15 @@
+         el._rt = setTimeout(function () { el.removeAttribute('data-rv'); el.classList.remove('rv-run'); el.style.removeProperty('--d'); }, 2000 + delay);
+       }
+       var io = new IntersectionObserver(function (es) {
+-        var vis = es.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+-        vis.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+-        vis.forEach(function (el, k) { io.unobserve(el); run(el, (el.closest('.hero') ? 300 : 0) + k * 90); });
++        es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); run(e.target, e.target.closest('.hero') ? 300 : 0); });
+       }, { rootMargin: '0px 0px -8% 0px' });
+-      function pick(sel, g, skip) { [].forEach.call(document.querySelectorAll(sel), function (el) { if (skip && el.closest(skip)) return; if (el.closest('[data-rv]')) return; mark(el, g); }); }
+-      pick('.rv, .fi', 'card');
++      function pick(sel, g, skip) { [].forEach.call(document.querySelectorAll(sel), function (el) { if (skip && el.closest(skip)) return; if (el.closest('[data-rv]')) return; if (el.closest('[data-split]')) return; mark(el, g); }); }
++      /* Split text (testimonials, FAQ, labels, stats...) is animated only by the
++         split-text script; the generic card rule is not used so no wrapper
++         opacity/blur/transform ever sits over split words. */
+       pick('.ba .pairs', 'ba');
+       pick('main .btn, .ba-nav button', 'btn', 'header, .menu, .est, .dbg');
+-      pick('.label, .badge, .trust > span, .micro, .cta-micro, .stats p, .stats .num, .card-price, .tag, .pair figcaption, .who2 > span, .stars, .how2-label', 'flag', '.est, .menu, .dbg');
++      pick('.label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 span, .stars', 'flag', '.est, .menu, .dbg');
+       /* footer texts are NOT picked here: the footer sits fixed behind
+          .page, so its rects intersect the viewport from load and an
+          IntersectionObserver reveal would play unseen behind the page.
+@@ -830,8 +861,7 @@
+       void html.offsetWidth;
+       html.classList.remove('rv-pre');
+       function playBatch(list, base) {
+-        list.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+-        list.forEach(function (el, k) { run(el, base + k * 90); });
++        list.forEach(function (el) { run(el, base); });
+       }
+       if (HERO.length || PENDING.length) {
+         requestAnimationFrame(function () { requestAnimationFrame(function () {
+@@ -914,15 +944,18 @@
+           var r = el.getBoundingClientRect(), top = sticky() ? Math.max(0, main.getBoundingClientRect().bottom) : 0;
+           return r.height ? (Math.min(r.bottom, innerHeight) - Math.max(r.top, top)) / r.height : 0;
+         };
+-        var fire = function (it, k) {
+-          if (it.kind === 'words') { if (it.words && it.words.length) gsap.to(it.words, { yPercent: 0, duration: .9, ease: 'power3.out', stagger: .014, delay: .04 + k * .05 }); }
+-          else if (it.kind === 'letters') { if (letters.length) gsap.to(letters, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: .07, delay: .1 }); }
+-          else if (it.kind === 'letters-sub') { if (subLetters.length) gsap.to(subLetters, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: .07, delay: .1 }); }
+-          else run(it.el, 60 + k * 70);
++        var fire = function (it) {
++          if (it.kind === 'words') {
++            if (it.words && it.words.length) gsap.to(it.words, { yPercent: 0, duration: .9, ease: 'power3.out', stagger: Math.min(.035, .45 / it.words.length) });
++          }
++          else if (it.kind === 'letters') { if (letters.length) gsap.to(letters, { yPercent: 0, duration: 1.1, ease: 'power4.out' }); }
++          else if (it.kind === 'letters-sub') { if (subLetters.length) gsap.to(subLetters, { yPercent: 0, duration: 1.1, ease: 'power4.out' }); }
++          else run(it.el, 0);
+         };
+         var check = function () {
+-          var k = 0, left = 0;
+-          items.forEach(function (it) { if (it.done) return; if (seen(it.el) >= .15) { it.done = true; fire(it, k++); } else left++; });
++          if (!window.__splitReady) return;
++          var left = 0;
++          items.forEach(function (it) { if (it.done) return; if (seen(it.el) >= .15) { it.done = true; fire(it); } else left++; });
+           allDone = !left;
+         };
+         function applyFooter() {
+@@ -931,8 +964,10 @@
+           if (words.length) gsap.set(words, { yPercent: 115 });
+           if (letters.length) gsap.set(letters, { yPercent: 115 }); if (subLetters.length) gsap.set(subLetters, { yPercent: 115 });
+           manual.forEach(function (m) { clearTimeout(m[0]._rt); m[0].classList.remove('rv-run'); m[0].style.removeProperty('--d'); mark(m[0], m[1], true); });
+-          void ft.offsetWidth; ScrollTrigger.refresh(); check();
++          void ft.offsetWidth;
++          if (window.__splitReady) { if (window.__stRefresh) window.__stRefresh(); check(); }
+         }
++        addEventListener('dt:split-ready', check);
+         var lastH = 0, raf = 0, sync = function () {
+           var h = ft.offsetHeight; if (h !== lastH) { lastH = h; html.style.setProperty('--ft-h', h + 'px'); }
+           html.classList.toggle('ft-tall', h > innerHeight + 2); check();
+@@ -1228,6 +1263,10 @@
+         if (b) setLang(b.dataset.langBtn === "de" ? "de" : "en");
+       });
+       setLang(lang, false);
++      /* Tell the split-text boot that the initial language pass is complete:
++         it must not rebuild spans while in-view reveals are starting. */
++      window.__i18nBooted = true;
++      try { window.dispatchEvent(new Event("dt:i18n-boot")); } catch (e) {}
+     })();
+     </script>
+     {/* dev-only font debug panel: self-removes in production unless ?debug=fonts */}
+diff --git a/src/styles/estimate.css b/src/styles/estimate.css
+--- a/src/styles/estimate.css
++++ b/src/styles/estimate.css
+@@ -273,7 +273,7 @@
+ }
+ 
+ .est-pane h3 {
+-  font-size: 2rem;
++  font-size: clamp(24px, 2.6vw, 32px);
+   font-weight: 500;
+   letter-spacing: -.03em;
+   line-height: 1.1
+@@ -934,30 +934,9 @@
+   animation: estDraw .45s ease .35s forwards
+ }
+ 
+-/* Three beats, one per group: the mark with its heading, then the recap, then
+-   the next steps with the two buttons. The order is set on the group's own
+-   class, not on its position, so the delay cannot be renumbered by adding or
+-   removing a child (the recap is hidden in the held state, and it is still
+-   the second beat). The mark pops at 50ms first; these three follow it. */
++/* Done screen groups rise together (no cross-element stagger). */
+ .est-done:not([hidden])>* {
+-  animation: estRise .55s cubic-bezier(.2, .7, .2, 1) both;
+-  animation-delay: calc(var(--i, 0) * 80ms + 160ms)
+-}
+-
+-.est-done-top {
+-  --i: 0
+-}
+-
+-.est-done>.est-warn {
+-  --i: 1
+-}
+-
+-.est-done>.est-recap {
+-  --i: 1
+-}
+-
+-.est-next-group {
+-  --i: 2
++  animation: estRise .55s cubic-bezier(.2, .7, .2, 1) both
+ }
+ 
+ @keyframes estPop {
+diff --git a/src/styles/home.css b/src/styles/home.css
+--- a/src/styles/home.css
++++ b/src/styles/home.css
+@@ -224,7 +224,7 @@
+   display: flex;
+   align-items: center;
+   gap: 10px;
+-  font-size: .875rem;
++  font-size: 14px;
+   color: #d9dce0;
+ }
+ 
+@@ -237,7 +237,7 @@
+ 
+ h1 {
+   font-weight: 400;
+-  font-size: 3.15rem;
++  font-size: clamp(36px, 3.75cqw, 56px);
+   line-height: calc(1.2 * var(--lh-factor, 1));
+   letter-spacing: calc(-0.03em + var(--ls-add, 0em));
+   color: var(--white);
+@@ -258,7 +258,7 @@
+ }
+ 
+ .micro {
+-  font-size: .875rem;
++  font-size: 14px;
+   color: #b9bdc3;
+ }
+ 
+@@ -289,7 +289,7 @@
+ }
+ 
+ .num {
+-  font-size: 5.4012rem;
++  font-size: clamp(38px, 6.43cqw, 96px);
+   font-weight: 500;
+   letter-spacing: calc(-0.04em + var(--ls-add, 0em));
+   line-height: calc(1 * var(--lh-factor, 1));
+@@ -303,7 +303,7 @@
+ }
+ 
+ .stats p {
+-  font-size: .8125rem;
++  font-size: 13px;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--muted);
+@@ -385,13 +385,13 @@
+   display: flex;
+   align-items: center;
+   gap: 10px;
+-  font-size: 1rem;
++  font-size: 16px;
+   font-weight: 500;
+   color: var(--white);
+ }
+ 
+ .reveal {
+-  font-size: 1.75rem;
++  font-size: clamp(22px, 2.38cqw, 28px);
+   line-height: 1.28;
+   letter-spacing: -0.02em;
+   color: var(--ink);
+@@ -401,7 +401,7 @@
+ }
+ 
+ .about-sub {
+-  font-size: 1.125rem;
++  font-size: 18px;
+   line-height: 1.65;
+   color: #5a5e66;
+   max-width: 36em;
+@@ -439,7 +439,7 @@
+ }
+ 
+ .trips h2 {
+-  font-size: 2.75rem;
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+   letter-spacing: calc(-0.035em + var(--ls-add, 0em));
+   line-height: calc(1.05 * var(--lh-factor, 1));
+@@ -481,7 +481,7 @@
+ 
+ .card h2,
+ .card h3 {
+-  font-size: 1.4364rem;
++  font-size: clamp(18px, 1.71cqw, 24px);
+   font-weight: 600;
+   letter-spacing: calc(-0.02em + var(--ls-add, 0em));
+   line-height: calc(1.15 * var(--lh-factor, 1));
+@@ -509,7 +509,7 @@
+ }
+ 
+ .more p {
+-  font-size: 1.375rem;
++  font-size: clamp(18px, 1.6vw, 22px);
+   font-weight: 500;
+   letter-spacing: -0.02em;
+   color: var(--ink);
+@@ -550,7 +550,7 @@
+ }
+ 
+ .hws h2 {
+-  font-size: 2.75rem;
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+   letter-spacing: calc(-0.035em + var(--ls-add, 0em));
+   line-height: calc(1.05 * var(--lh-factor, 1));
+@@ -623,7 +623,7 @@
+   height: var(--sq);
+   background: var(--ink2);
+   color: var(--muted);
+-  font-size: 1.375rem;
++  font-size: 22px;
+   font-weight: 500;
+   border: 1px solid rgb(255 255 255 / 0.18);
+   transition: background 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+@@ -652,7 +652,7 @@
+ }
+ 
+ .step h3 {
+-  font-size: 1.4364rem;
++  font-size: clamp(20px, 1.71cqw, 24px);
+   font-weight: 550;
+   letter-spacing: calc(-0.02em + var(--ls-add, 0em));
+   line-height: calc(1.15 * var(--lh-factor, 1));
+@@ -684,7 +684,7 @@
+   border-radius: calc(var(--radius) * 999);
+   background: var(--roof-pill);
+   color: var(--cream);
+-  font-size: .75rem;
++  font-size: 12px;
+   line-height: 1.2;
+   letter-spacing: 0.01em;
+ }
+@@ -700,7 +700,7 @@
+ 
+ .hws-close p {
+   margin: 0 0 16px;
+-  font-size: 1.35rem;
++  font-size: clamp(18px, 1.5vw, 22px);
+   font-weight: 600;
+   line-height: 1.25;
+ }
+@@ -879,7 +879,7 @@
+    text for screen readers, the .sw wraps are aria-hidden, and the split script
+    only animates the existing .wi words. split-pending still hides the targets
+    from first paint until that script runs (3s failsafe in the head script). */
+-html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .trips h2, .trips .intro, .card h3, .card p, .card-meta, .card-price > span, .card-price small, .travel-how h2, .how2-sub, .how2-step-title, .how2-step-desc, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .page-title, .trip-part h2, .how2-copy h2, .rv blockquote p, .who2 strong, .who2 > span, .faq .q, .faq .a p, .cta-sec .micro, .stats p, .route-step h3, .route-step p, .trip-row-main h2, .trip-row-main p, .trip-price, .trip-price-line, .trip-transfer-note) {
++html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .trips h2, .trips .intro, .card h3, .card p, .card-meta, .card-price > span, .card-price small, .travel-how h2, .how2-sub, .how2-step-title, .how2-step-desc, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .page-title, .trip-part h2, .how2-copy h2, .rv blockquote p, .who2 strong, .who2 > span, .faq .q, .faq .a p, .cta-sec .micro, .stats p, .route-step h3, .route-step p, .trip-row-main h2, .trip-row-main p, .trip-price, .trip-price-line, .trip-transfer-note, .ft-brand p, .ft-col h3, .ft-col li > a, .ft-col li:not(:has(> a)), .ft-trust > span, .ft-legal p, .ft-legal-links a) {
+   visibility: hidden;
+ }
+ 
+@@ -922,7 +922,7 @@
+ }
+ 
+ .sec-head h2 {
+-  font-size: 2.75rem;
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+   letter-spacing: calc(-0.035em + var(--ls-add, 0em));
+   line-height: calc(1.05 * var(--lh-factor, 1));
+@@ -1053,7 +1053,7 @@
+   z-index: 3;
+   top: 12px;
+   padding: 4px 10px;
+-  font-size: .8125rem;
++  font-size: 13px;
+   font-weight: 500;
+   background: rgb(16 42 44 / 0.85);
+   color: var(--white);
+@@ -1154,7 +1154,7 @@
+   color: var(--accent);
+   display: flex;
+   gap: 0.12em;
+-  font-size: 1.375rem;
++  font-size: 22px;
+   line-height: 1;
+ }
+ 
+@@ -1165,7 +1165,7 @@
+ }
+ 
+ .rv blockquote {
+-  font-size: 1.1676rem;
++  font-size: clamp(16px, 1.39cqw, 19px);
+   line-height: 1.5;
+   color: var(--ink);
+   margin: 0;
+@@ -1173,7 +1173,7 @@
+ 
+ .rv-feat blockquote,
+ .rv-text blockquote {
+-  font-size: 1.7052rem;
++  font-size: clamp(20px, 2.03cqw, 28px);
+   line-height: 1.3;
+   letter-spacing: -0.02em;
+   font-weight: 500;
+@@ -1194,7 +1194,7 @@
+   border-radius: 50%;
+   background: var(--c);
+   color: var(--white);
+-  font-size: 1.25rem;
++  font-size: 20px;
+   font-weight: 600;
+ }
+ 
+@@ -1208,7 +1208,7 @@
+ }
+ 
+ .who2 span {
+-  font-size: .875rem;
++  font-size: 14px;
+   color: #6a6e76;
+ }
+ 
+@@ -1313,7 +1313,7 @@
+   background: none;
+   border: 0;
+   padding: 20px 0;
+-  font: 500 1.375rem var(--font-heading);
++  font: 500 clamp(18px, 1.72cqw, 22px) var(--font-heading);
+   letter-spacing: calc(-0.01em + var(--ls-add, 0em));
+   color: var(--ink);
+   cursor: pointer;
+@@ -1322,7 +1322,7 @@
+ .q::after {
+   content: "+";
+   font-weight: 600;
+-  font-size: 1.75rem;
++  font-size: 28px;
+   line-height: 1;
+   color: var(--accent);
+   transition: transform 0.3s;
+@@ -1401,7 +1401,7 @@
+ }
+ 
+ .cta-sec h2 {
+-  font-size: 3.6036rem;
++  font-size: clamp(32px, 4.29cqw, 64px);
+   font-weight: 450;
+   letter-spacing: calc(-0.025em + var(--ls-add, 0em));
+   line-height: calc(1 * var(--lh-factor, 1));
+@@ -1430,7 +1430,7 @@
+ 
+ .cta-micro {
+   width: 100%;
+-  font-size: .875rem;
++  font-size: 14px;
+   text-align: inherit;
+ }
+ 
+@@ -1639,13 +1639,12 @@
+    data-rv; the mark is removed when the reveal ends. No JS or reduced motion:
+    nothing is ever marked, everything is visible. */
+ html.rv-ready [data-rv].rv-run {
+-  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), clip-path 1.05s cubic-bezier(0.7, 0, 0.2, 1) var(--d, 0ms), color 0.6s ease calc(var(--d, 0ms) + 260ms);
+-}
+-
+-/* flags and labels: blur in (locked) */
++  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), clip-path 1.05s cubic-bezier(0.7, 0, 0.2, 1) var(--d, 0ms), color 0.6s ease calc(var(--d, 0ms) + 260ms);
++}
++
++/* flags and labels: fade in (no blur) */
+ html.rv-ready [data-rv="flag"]:not(.rv-run) {
+   opacity: 0;
+-  filter: blur(8px);
+ }
+ 
+ /* CTA buttons: fade up (locked) */
+@@ -1654,16 +1653,16 @@
+   transform: translateY(16px);
+ }
+ 
+-/* testimonial and FAQ cards: blur and rise (locked) */
++/* generic card fallback: fade and rise only; no blur (split text owns its reveal) */
+ html.rv-ready [data-rv="card"]:not(.rv-run) {
+   opacity: 0;
+-  filter: blur(10px);
+   transform: translateY(20px);
+ }
+ 
+ /* FIRST PAINT: the head script sets html.rv-pre, hiding the same elements the
+-   reveal script is going to mark; it drops rv-pre in the same task. */
+-html.rv-pre :is(.rv, .fi, main .btn, .ba-nav button, .label, .badge, .trust > span, .micro, .cta-micro, .stats p, .stats .num, .card-price, .tag, .pair figcaption, .who2 > span, .stars, .how2-label, .ft-brand .logo, .ft-social a, .ft-col h3, .ft-col a, .ft-trust > span, .ft-legal p, .ft-legal-links a, .ft-brand p):not(:is(.est, .menu, .dbg, header) *) {
++   reveal script is going to mark; it drops rv-pre in the same task. Split
++   targets are excluded here and hidden by split-pending instead. */
++html.rv-pre :is(main .btn, .ba-nav button, .label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 > span, .stars, .ft-brand .logo, .ft-social a, .ft-col h3, .ft-col a, .ft-trust > span, .ft-legal p, .ft-legal-links a, .ft-brand p):not([data-split]):not(:is(.est, .menu, .dbg, header) *) {
+   opacity: 0;
+ }
+ 
+diff --git a/src/styles/site.css b/src/styles/site.css
+--- a/src/styles/site.css
++++ b/src/styles/site.css
+@@ -67,14 +67,7 @@
+   --sb-thumb: color-mix(in srgb, var(--sb-accent) var(--sb-idle-opacity), transparent);
+   --sb-thumb-hover: var(--sb-accent); /* 100% opacity */
+ 
+-  /* Root-level fluid scale: 16px at the 1440px design viewport (1344px
+-     .wrap container), scaling linearly with the capped container width
+-     (--container-w) up to 1920px. Body copy, headings, buttons and every
+-     rem-based size therefore grow/shrink in proportion to images and
+-     layout at zoom-out, and freeze together once the 1920px container cap
+-     is reached. Floors at 14px on small screens. */
+-  --container-w: min(calc(100vw - 2 * var(--pad)), var(--container-max));
+-  --fs: 1rem;
++  --fs: clamp(14px, 0.48cqw + 9.3px, 18px);
+   --f: "Marcellus", "Times New Roman", Georgia, serif;
+   --f2: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+   /* Serif display candidates (@font-face in tokens.css); --font-heading is
+@@ -112,7 +105,6 @@
+ }
+ 
+ html {
+-  font-size: clamp(14px, calc(var(--container-w) * 16 / 1344), calc(var(--container-max) * 16 / 1344));
+   scroll-behavior: smooth;
+   scroll-padding-top: 90px;
+   /* no native page scrollbar (custom floating thumb instead, below);
+@@ -122,7 +114,7 @@
+ }
+ 
+ body {
+-  font-size: var(--fs); /* 1rem: scales with the root fluid scale above */
++  font-size: var(--fs);
+   font-family: var(--f);
+   font-weight: 450;
+   color: var(--ink2);
+@@ -339,7 +331,7 @@
+   /* inline padding is 16px on every button */
+   padding: 0 16px;
+   padding-inline: 16px;
+-  font: 550 1.125rem var(--f2);
++  font: 550 18px var(--f2);
+   text-decoration: none;
+   border: 1px solid transparent;
+   /* primary buttons carry the primary (accent) background */
+@@ -422,7 +414,7 @@
+ .menu-foot .btn,
+ .menu-acts .btn,
+ .btn.phone {
+-  font-size: 1.125rem;
++  font-size: 18px;
+   white-space: nowrap;
+ }
+ 
+@@ -763,7 +755,7 @@
+ 
+ .logo .word {
+   font-weight: 500;
+-  font-size: 1.375rem;
++  font-size: 22px;
+   letter-spacing: calc(-0.03em + var(--ls-add, 0em));
+   line-height: calc(1 * var(--lh-factor, 1));
+ }
+@@ -779,7 +771,7 @@
+    weight, spacing, colour — mirrored from .logo .word above) */
+ .logo .word-sub {
+   font-weight: 500;
+-  font-size: 1.375rem;
++  font-size: 22px;
+   letter-spacing: calc(-0.03em + var(--ls-add, 0em));
+   line-height: calc(1 * var(--lh-factor, 1));
+   text-transform: none;
+@@ -814,7 +806,7 @@
+   opacity: 0.88;
+   font-weight: 350;
+   letter-spacing: 0.015em;
+-  font-size: 1rem;
++  font-size: 16px;
+ }
+ 
+ .links a:hover {
+@@ -888,7 +880,7 @@
+ }
+ 
+ .ft-col h3 {
+-  font-size: .875rem;
++  font-size: 14px;
+   font-weight: 500;
+   color: var(--white);
+ }
+@@ -989,7 +981,7 @@
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+-  font-size: .8125rem;
++  font-size: 13px;
+   font-weight: 600;
+   letter-spacing: 0.04em;
+   white-space: nowrap;
+@@ -1021,7 +1013,7 @@
+   padding-right: 72px;
+   padding-top: 24px;
+   border-top: 1px solid rgb(255 255 255 / 0.1);
+-  font-size: .875rem;
++  font-size: 14px;
+   color: #9a9ea5;
+ }
+ 
+@@ -1300,7 +1292,7 @@
+ 
+ .menu nav a {
+   padding: 16px 20px;
+-  font-size: 2.75rem;
++  font-size: clamp(30px, 8vw, 44px);
+   font-weight: 500;
+   letter-spacing: -0.035em;
+   line-height: 1.1;
+@@ -1477,7 +1469,7 @@
+ 
+ .menu.open .mi {
+   transform: none;
+-  transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms + 0.3s);
++  transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1);
+ }
+ 
+ .menu-foot .mk {
+diff --git a/src/styles/subpages.css b/src/styles/subpages.css
+--- a/src/styles/subpages.css
++++ b/src/styles/subpages.css
+@@ -70,7 +70,7 @@
+   background: none;
+   border: 0;
+   padding: 20px 0;
+-  font: 500 1.375rem var(--font-heading);
++  font: 500 clamp(18px, 1.72cqw, 22px) var(--font-heading);
+   letter-spacing: calc(-0.01em + var(--ls-add, 0em));
+   color: var(--ink);
+   cursor: pointer;
+@@ -79,7 +79,7 @@
+ .q::after {
+   content: "+";
+   font-weight: 600;
+-  font-size: 1.75rem;
++  font-size: 28px;
+   line-height: 1;
+   color: var(--accent);
+   transition: transform 0.3s;
+@@ -136,7 +136,7 @@
+ }
+ 
+ .page-title {
+-  font-size: 2.75rem;
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+   letter-spacing: calc(-.035em + var(--ls-add, 0em));
+   line-height: calc(1.05 * var(--lh-factor, 1));
+@@ -262,7 +262,7 @@
+ }
+ 
+ .trip-row-main h2 {
+-  font-size: 1.75rem;
++  font-size: clamp(20px, 2.38cqw, 28px);
+   font-weight: 450;
+   letter-spacing: calc(-.02em + var(--ls-add, 0em));
+   line-height: calc(1.15 * var(--lh-factor, 1));
+@@ -325,7 +325,7 @@
+ 
+ .trip-part h2,
+ .legal-sec h2 {
+-  font-size: 2rem;
++  font-size: clamp(24px, 3.06cqw, 32px);
+   font-weight: 450;
+   letter-spacing: calc(-.03em + var(--ls-add, 0em));
+   line-height: calc(1.1 * var(--lh-factor, 1));
+@@ -471,7 +471,7 @@
+ 
+ .roof-motif .sec-head h2 {
+   color: var(--white);
+-  font-size: 2rem;
++  font-size: clamp(24px, 3.06cqw, 32px);
+   font-weight: 450;
+   letter-spacing: calc(-.03em + var(--ls-add, 0em));
+   line-height: calc(1.1 * var(--lh-factor, 1))
+@@ -526,7 +526,7 @@
+   background: var(--ink);
+   color: var(--white);
+   border: var(--border-control) solid var(--accent);
+-  font-size: .9375rem;
++  font-size: 15px;
+   font-weight: 500
+ }
+ 
+@@ -704,7 +704,7 @@
+    dark dialog, so these restate the same look with page tokens). */
+ .contact-form-title,
+ .contact-sent h2 {
+-  font-size: 2rem;
++  font-size: clamp(24px, 3.06cqw, 32px);
+   font-weight: 450;
+   letter-spacing: calc(-.03em + var(--ls-add, 0em));
+   line-height: calc(1.1 * var(--lh-factor, 1));
+diff --git a/src/styles/tokens.css b/src/styles/tokens.css
+--- a/src/styles/tokens.css
++++ b/src/styles/tokens.css
+@@ -143,10 +143,12 @@
+   --border-hairline: 1px;
+   --border-focus-ring: 2px;
+ 
+-  /* Fluid base font size: rem follows the root fluid scale in site.css,
+-     which tracks the capped container width (max at the 1920px container
+-     cap), so text and image proportions stay consistent at every zoom. */
+-  --fs: 1rem;
++  /* Fluid base font size: cqw against the .wrap container (see site.css
++     --fs) so type freezes proportionally above the 1920px container cap
++     instead of shrinking relative to growing layout at zoom-out. On
++     elements outside any container cqw falls back to small-viewport units,
++     which the 18px clamp max still caps identically. */
++  --fs: clamp(14px, 0.48cqw + 9.3px, 18px);
+ 
+   --background: #fbf7ee;
+   --foreground: #082e32;
+diff --git a/src/styles/travel.css b/src/styles/travel.css
+--- a/src/styles/travel.css
++++ b/src/styles/travel.css
+@@ -21,7 +21,7 @@
+ 
+ .label {
+   font-family: var(--f2);
+-  font-size: .75rem;
++  font-size: 12px;
+   font-weight: 600;
+   letter-spacing: 0.02em;
+   background: var(--accent);
+@@ -36,7 +36,7 @@
+ section.stats p {
+   text-transform: none;
+   letter-spacing: normal;
+-  font-size: .875rem;
++  font-size: 14px;
+ }
+ 
+ /* ---------- hero ---------- */
+@@ -73,7 +73,7 @@
+   /* cqw vs the .wrap hero column: 6.43cqw = 86.4px at the 1440px viewport
+      (1344px container), same as 6vw before; freezes at 96px above a
+      ~1493px container so text tracks the capped layout at zoom-out */
+-  font-size: 5.4012rem;
++  font-size: clamp(40px, 6.43cqw, 96px);
+   line-height: calc(1.1 * var(--lh-factor, 1));
+   letter-spacing: calc(-0.04em + var(--ls-add, 0em));
+   text-wrap: balance;
+@@ -87,7 +87,7 @@
+ .travel-hero-side { max-width: 460px; margin-left: auto; }
+ .travel-hero .sub {
+   color: rgb(255 255 255 / 0.85);
+-  font-size: 1.25rem;
++  font-size: clamp(15px, 1.5cqw, 20px);
+   line-height: 1.55;
+   max-width: 43ch;
+   /* fill the line, then wrap; the global balance rule made the two lines
+@@ -134,7 +134,7 @@
+ }
+ .marquee-item {
+   font-family: var(--f);
+-  font-size: 1.25rem;
++  font-size: 20px;
+   letter-spacing: 0.03em;
+   text-transform: uppercase;
+   white-space: nowrap;
+@@ -143,7 +143,7 @@
+ }
+ .marquee-sep {
+   color: var(--sun);
+-  font-size: 1.125rem;
++  font-size: 18px;
+   line-height: 1;
+   flex: none;
+   margin-right: 28px;
+@@ -164,7 +164,7 @@
+   line-height: calc(0.98 * var(--lh-factor, 1));
+   letter-spacing: calc(-0.025em + var(--ls-add, 0em));
+ }
+-.trips h2, .hws-head h2, .faq h2 { font-size: 4.494rem; }
++.trips h2, .hws-head h2, .faq h2 { font-size: clamp(36px, 5.35cqw, 74px); }
+ @media (min-width: 1024px) { .faq .sec-head h2.faq-seg-title { max-width: 9em; text-wrap: balance; } }
+ 
+ /* ---------- trip explorer (trips) ---------- */
+@@ -174,8 +174,8 @@
+ }
+ .trips-head { margin-bottom: 40px; }
+ .trips-head .label { margin-bottom: 12px; }
+-.sec-head.trips-head h2 { font-size: 2.6875rem; max-width: 11em; }
+-.trips-head .intro { color: var(--muted); margin-top: 0; font-size: 1rem; max-width: 680px; }
++.sec-head.trips-head h2 { font-size: clamp(30px, 3.92cqw, 43px); max-width: 11em; }
++.trips-head .intro { color: var(--muted); margin-top: 0; font-size: 16px; max-width: 680px; }
+ 
+ .trips .grid {
+   display: grid;
+@@ -204,27 +204,27 @@
+ .trips .card-text { padding: 16px 2px 0; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+ .trips .card-head { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+ .trips .card h3 {
+-  font-family: var(--font-heading); font-weight: 400; font-size: 1.3125rem; line-height: calc(1.3 * var(--lh-factor, 1));
++  font-family: var(--font-heading); font-weight: 400; font-size: 21px; line-height: calc(1.3 * var(--lh-factor, 1));
+   letter-spacing: calc(-0.005em + var(--ls-add, 0em)); margin: 0; color: var(--ink);
+ }
+-.trips .card-head > p { color: var(--muted); font-size: .9375rem; line-height: 1.55; margin: 0; }
++.trips .card-head > p { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0; }
+ .card-foot {
+   display: flex; align-items: center; justify-content: space-between; gap: 12px;
+   margin-top: 0;
+ }
+ .card-price {
+   display: flex; flex-direction: column; gap: 2px; color: var(--ink);
+-  font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.15; font-variant-numeric: tabular-nums;
+-}
+-.card-price small { font-family: var(--f2); font-size: .6875rem; font-weight: 500; color: var(--muted); }
+-.trip-transfer-note { color: rgb(244 234 219 / 0.8); font-size: .8125rem; margin: 2px 0 14px; }
++  font-family: var(--font-heading); font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums;
++}
++.card-price small { font-family: var(--f2); font-size: 11px; font-weight: 500; color: var(--muted); }
++.trip-transfer-note { color: rgb(244 234 219 / 0.8); font-size: 13px; margin: 2px 0 14px; }
+ /* FAQ eyebrow labels size to their text instead of stretching full width */
+ .faq .label { display: inline-flex; align-self: flex-start; }
+ 
+ /* ---------- trips index: price column ---------- */
+ .trip-row .trip-price {
+   font-family: var(--font-heading);
+-  font-size: 1.7976rem;
++  font-size: clamp(20px, 2.14cqw, 30px);
+   color: var(--lagoon);
+   white-space: nowrap;
+   font-variant-numeric: tabular-nums;
+@@ -232,7 +232,7 @@
+ 
+ /* ---------- stats, about, CTA ---------- */
+ .stats { background: var(--ink); color: var(--white); }
+-.stats .num { font-family: var(--font-heading); font-size: 3.9648rem; line-height: calc(1 * var(--lh-factor, 1)); letter-spacing: calc(-0.04em + var(--ls-add, 0em)); }
++.stats .num { font-family: var(--font-heading); font-size: clamp(34px, 4.72cqw, 68px); line-height: calc(1 * var(--lh-factor, 1)); letter-spacing: calc(-0.04em + var(--ls-add, 0em)); }
+ .stats p { color: rgb(255 253 247 / 0.7); max-width: 18ch; }
+ 
+ .about .photo { overflow: hidden; }
+@@ -241,7 +241,7 @@
+ .about .photo img { width: 100%; height: 100%; object-fit: cover; }
+ 
+ .cta-sec { background: var(--lagoon); color: var(--white); }
+-.cta-sec h2 { font-size: 4.8636rem; }
++.cta-sec h2 { font-size: clamp(38px, 5.79cqw, 80px); }
+ 
+ /* ---------- footer ---------- */
+ .ft { background: var(--ink); color: var(--cream); }
+@@ -288,7 +288,7 @@
+ }
+ .how2-label {
+   color: var(--sun);
+-  font-size: .7813rem;
++  font-size: 12.5px;
+   font-weight: 600;
+   letter-spacing: 0.18em;
+   text-transform: uppercase;
+@@ -297,14 +297,14 @@
+ .how2-copy h2 {
+   margin: 0;
+   color: var(--white);
+-  font-size: 2.75rem;
++  font-size: clamp(30px, 3.67cqw, 44px);
+   line-height: calc(1.08 * var(--lh-factor, 1));
+   max-width: 24ch;
+ }
+ .how2-sub {
+   margin: 14px 0 0;
+   font-weight: 400;
+-  font-size: 1.0625rem;
++  font-size: 17px;
+   line-height: 1.6;
+   color: rgb(255 253 247 / 0.72);
+   max-width: 48ch;
+@@ -388,11 +388,11 @@
+   display: block;
+   margin-top: 14px;
+   color: #f6f4ee;
+-  font-size: 1.0313rem; font-weight: 600; line-height: 1.35;
++  font-size: 16.5px; font-weight: 600; line-height: 1.35;
+ }
+ .how2-step-desc {
+   margin: 6px 0 0;
+-  font-size: .9063rem; line-height: 1.5;
++  font-size: 14.5px; line-height: 1.5;
+   color: rgb(255 253 247 / 0.62);
+   max-width: 30ch;
+ }
+@@ -520,8 +520,6 @@
+   transform: none;
+   transition: opacity 0.45s ease, transform 0.45s ease;
+ }
+-.travel-how.is-inview .chat-msg.me { transition-delay: 0.1s; }
+-.travel-how.is-inview .chat-msg.them { transition-delay: 0.45s; }
+ .chat-msg.me {
+   align-self: flex-end;
+   max-width: 82%;
+@@ -587,18 +585,18 @@
+ .route-motif { padding: var(--gap) 0; background: var(--bone); }
+ .route-in { width: min(100% - 2 * var(--pad), 1360px); margin-inline: auto; }
+ .route-motif .sec-head { margin-bottom: clamp(24px, 3vw, 44px); }
+-.route-motif h2 { margin: 0; font-size: clamp(30px, 4.24cqw, 58px); }
++.route-motif h2 { margin: 0; font-size: clamp(30px, 4.24vw, 58px); }
+ .route-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--border); }
+ .route-step { position: relative; display: flex; gap: 14px; padding: 22px 22px 22px 0; border-bottom: 1px solid var(--border); }
+ .route-step + .route-step { border-left: 1px dashed rgb(16 42 44 / 0.22); padding-left: 22px; }
+-.route-badge { font-family: var(--font-heading); color: var(--lagoon); font-size: clamp(16px, 1.62cqw, 22px); line-height: 1; }
+-.route-step h3 { margin: 0 0 6px; font-size: clamp(18px, 1.76cqw, 24px); }
+-.route-step p { margin: 0; font-size: clamp(12px, 1.03cqw, 14px); color: var(--muted); }
++.route-badge { font-family: var(--font-heading); color: var(--lagoon); font-size: 22px; line-height: 1; }
++.route-step h3 { margin: 0 0 6px; font-size: clamp(18px, 1.7vw, 24px); }
++.route-step p { margin: 0; font-size: 14px; color: var(--muted); }
+ 
+ /* ---------- trips index + detail prices ---------- */
+ .trip-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+ .trip-row:has(.trip-thumb) { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+-.trip-price-line { margin: 0 0 14px; font-family: var(--font-heading); font-size: 3.0576rem; line-height: calc(1 * var(--lh-factor, 1)); color: var(--lagoon); }
++.trip-price-line { margin: 0 0 14px; font-family: var(--font-heading); font-size: clamp(30px, 3.64cqw, 52px); line-height: calc(1 * var(--lh-factor, 1)); color: var(--lagoon); }
+ 
+ @media (max-width: 899px) {
+   .trip-row, .trip-row:has(.trip-thumb) { grid-template-columns: auto minmax(0, 1fr) auto; }
+diff --git a/scripts/round2-verify.mjs b/scripts/round2-verify.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/round2-verify.mjs
+@@ -0,0 +1,364 @@
++/*
++ * Round 2 verification harness (Chrome DevTools Protocol; no extra dependencies).
++ *
++ * Usage:
++ *   node scripts/round2-verify.mjs timeline
++ *   node scripts/round2-verify.mjs fonts
++ *   node scripts/round2-verify.mjs all
++ *
++ * Optional env: URL (default http://localhost:4321/), OUT (JSON output path),
++ * CHROME (Chrome executable path).
++ *
++ * `timeline` records per-frame opacity/transform/filter/clip-path for the
++ * first 3 seconds after navigation for Hero / mid-page / CTA / Footer reloads,
++ * plus event timestamps (DOMContentLoaded, fonts.ready, class changes, load,
++ * pageshow, scroll restoration) and any `window.__revealTimeline` events logged
++ * by the page itself.
++ *
++ * `fonts` records computed font sizes at 1280, 1440, 1920, 2560 and 3840px.
++ */
++import { spawn } from "node:child_process";
++import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++const URL = process.env.URL || "http://localhost:4321/";
++const OUT = process.env.OUT || join(tmpdir(), `round2-verify-${Date.now()}.json`);
++const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
++const PORT = 9300 + Math.floor(Math.random() * 500);
++const mode = process.argv[2] || "all";
++
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++
++function launchChrome() {
++  const profile = mkdtempSync(join(tmpdir(), "round2-chrome-"));
++  const proc = spawn(
++    CHROME,
++    [
++      "--headless=new",
++      `--remote-debugging-port=${PORT}`,
++      `--user-data-dir=${profile}`,
++      "--no-first-run",
++      "--no-default-browser-check",
++      "--disable-gpu",
++      "--hide-scrollbars",
++      "--disable-background-timer-throttling",
++      "--disable-renderer-backgrounding",
++      "--disable-backgrounding-occluded-windows",
++      "about:blank",
++    ],
++    { stdio: "ignore" }
++  );
++  return { proc, profile };
++}
++
++async function getWsUrl() {
++  for (let i = 0; i < 100; i++) {
++    try {
++      const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
++      const list = await res.json();
++      const page = list.find((t) => t.type === "page");
++      if (page && page.webSocketDebuggerUrl) return page.webSocketDebuggerUrl;
++    } catch {}
++    await sleep(100);
++  }
++  throw new Error("Chrome debugging endpoint did not start");
++}
++
++class CDP {
++  constructor(ws) {
++    this.ws = ws;
++    this.id = 0;
++    this.pending = new Map();
++    this.handlers = new Map();
++    ws.addEventListener("message", (ev) => {
++      const msg = JSON.parse(ev.data);
++      if (msg.id && this.pending.has(msg.id)) {
++        const { resolve, reject } = this.pending.get(msg.id);
++        this.pending.delete(msg.id);
++        if (msg.error) reject(new Error(msg.error.message));
++        else resolve(msg.result);
++      } else if (msg.method) {
++        for (const fn of this.handlers.get(msg.method) || []) fn(msg.params);
++      }
++    });
++  }
++  send(method, params = {}) {
++    const id = ++this.id;
++    return new Promise((resolve, reject) => {
++      this.pending.set(id, { resolve, reject });
++      this.ws.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  on(method, fn) {
++    if (!this.handlers.has(method)) this.handlers.set(method, []);
++    this.handlers.get(method).push(fn);
++  }
++  async evaluate(expression, awaitPromise = true) {
++    const r = await this.send("Runtime.evaluate", {
++      expression,
++      awaitPromise,
++      returnByValue: true,
++    });
++    if (r.exceptionDetails) {
++      throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
++    }
++    return r.result?.value;
++  }
++}
++
++function recorderScript(selectors, duration = 3000) {
++  const data = JSON.stringify(selectors);
++  return `(() => {
++  if (window.__round2Recorder) return;
++  window.__round2Recorder = true;
++  const SELECTORS = ${data}, DURATION = ${duration};
++  const t0 = performance.now();
++  const tl = window.__tl = {
++    url: location.href,
++    start: t0,
++    events: [],
++    frames: [],
++    done: false,
++  };
++  function ev(name, extra) {
++    tl.events.push(Object.assign({ t: +(performance.now() - t0).toFixed(2), name }, extra || {}));
++  }
++  function sampleEl(sel) {
++    const el = document.querySelector(sel);
++    if (!el) return { sel, missing: true };
++    const cs = getComputedStyle(el);
++    const wi = el.querySelector('.wi');
++    const w = el.querySelector('.w');
++    const ws = getComputedStyle(wi || el);
++    const wcs = w ? getComputedStyle(w) : cs;
++    const fl = el.querySelector('.fl');
++    const fcs = fl ? getComputedStyle(fl) : null;
++    return {
++      sel,
++      cls: String(el.className || '').slice(0, 80),
++      text: (el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 50),
++      opacity: cs.opacity,
++      transform: cs.transform,
++      filter: cs.filter,
++      clipPath: cs.clipPath,
++      visibility: cs.visibility,
++      wi: wi ? {
++        transform: ws.transform,
++        opacity: ws.opacity,
++        filter: ws.filter,
++        clipPath: ws.clipPath,
++        visibility: ws.visibility,
++      } : null,
++      w: w ? { clipPath: wcs.clipPath, overflow: wcs.overflow, transform: wcs.transform } : null,
++      fl: fcs ? { transform: fcs.transform, opacity: fcs.opacity, filter: fcs.filter } : null,
++      rv: el.getAttribute('data-rv'),
++      rvRun: el.classList.contains('rv-run'),
++      style: el.getAttribute('style') || '',
++    };
++  }
++  let rafCount = 0;
++  function rafProbe() { rafCount++; if (rafCount === 1) ev('first-raf'); if (rafCount < 5) requestAnimationFrame(rafProbe); }
++  requestAnimationFrame(rafProbe);
++  function sample() {
++    const t = performance.now() - t0;
++    try {
++      const entry = { t: +t.toFixed(2), scrollY: Math.round(scrollY), vis: document.visibilityState, items: {} };
++      for (const s of SELECTORS) entry.items[s] = sampleEl(s);
++      tl.frames.push(entry);
++    } catch (err) {
++      tl.error = String(err && err.stack || err);
++      ev('sample-error', { message: tl.error });
++    }
++    if (t >= DURATION) {
++      tl.done = true;
++      ev('recording-end', { rafCount });
++      clearInterval(timer);
++    }
++  }
++  const timer = setInterval(sample, 16);
++  sample();
++  ev('document-start', { readyState: document.readyState, scrollY: Math.round(scrollY), vis: document.visibilityState });
++  document.addEventListener('DOMContentLoaded', () => ev('DOMContentLoaded', { scrollY: Math.round(scrollY) }));
++  window.addEventListener('load', () => ev('load', { scrollY: Math.round(scrollY) }));
++  window.addEventListener('pageshow', (e) => ev('pageshow', { scrollY: Math.round(scrollY), persisted: e.persisted }));
++  window.addEventListener('scroll', () => {
++    if (tl.events.length < 500) ev('scroll', { scrollY: Math.round(scrollY) });
++  }, { passive: true });
++  if (document.fonts && document.fonts.ready) {
++    document.fonts.ready.then(() => ev('fonts.ready', { scrollY: Math.round(scrollY), status: document.fonts.status }));
++  }
++  const mo = new MutationObserver(() => {
++    const cl = document.documentElement.className;
++    if (window.__lastClass !== cl) {
++      window.__lastClass = cl;
++      ev('html.class', { value: cl, scrollY: Math.round(scrollY) });
++    }
++  });
++  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
++})();`;
++}
++
++const scenarios = [
++  {
++    name: "hero-reload",
++    label: "Reload at top (Hero)",
++    selectors: [".hero h1", ".hero .sub", ".hero .badge"],
++    beforeReload: null,
++  },
++  {
++    name: "mid-reload",
++    label: "Reload at mid-page (Stats/trips)",
++    selectors: [".stats p", ".trips h2", ".trips .intro", ".card h3", ".card-price > span"],
++    beforeReload: `(() => {
++      const el = document.querySelector('.stats') || document.querySelector('.trips');
++      const y = el ? el.getBoundingClientRect().top + scrollY - 120 : 1400;
++      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true });
++      else window.scrollTo(0, y);
++    })()`,
++  },
++  {
++    name: "cta-reload",
++    label: "Reload at CTA",
++    selectors: [".cta-sec h2", ".cta-sub", ".cta-sec .micro"],
++    beforeReload: `(() => {
++      const el = document.querySelector('.cta-sec');
++      const y = el ? el.getBoundingClientRect().top + scrollY - 80 : 0;
++      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true });
++      else window.scrollTo(0, y);
++    })()`,
++  },
++  {
++    name: "footer-reload",
++    label: "Reload at Footer bottom",
++    selectors: [".ft-col h3", ".ft-col a", ".ft-legal p", ".ft-word"],
++    beforeReload: `(() => {
++      const y = document.documentElement.scrollHeight - innerHeight;
++      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true });
++      else window.scrollTo(0, y);
++    })()`,
++  },
++];
++
++async function runTimeline(cdp) {
++  const results = [];
++  for (const sc of scenarios) {
++    const inj = await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
++      source: recorderScript(sc.selectors, 3000),
++    });
++    // load fresh page first
++    await cdp.send("Page.navigate", { url: URL });
++    await sleep(1800);
++    try { await cdp.send("Page.bringToFront"); } catch {}
++    if (sc.beforeReload) {
++      await cdp.evaluate(sc.beforeReload);
++      await sleep(700);
++    }
++    const before = await cdp.evaluate(`({ scrollY: Math.round(scrollY), y: Math.round(document.querySelector('${sc.selectors[0]}')?.getBoundingClientRect().top ?? -1) })`);
++    await cdp.send("Page.reload", { ignoreCache: true });
++    await sleep(3800);
++    const tl = await cdp.evaluate("window.__tl || null");
++    results.push({ name: sc.name, label: sc.label, selectors: sc.selectors, before, timeline: tl });
++    await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: inj.identifier });
++  }
++  return results;
++}
++
++const FONT_SELECTORS = {
++  heroTitle: [".hero h1", ".travel-hero-copy h1", "h1"],
++  heroParagraph: [".hero .sub", ".travel-hero .sub", ".sub"],
++  navLink: [".links a", "nav a"],
++  cardTitle: [".card h3", ".trips .card h3"],
++  cardPrice: [".card-price > span", ".card-price", ".trip-price"],
++  footerLegal: [".ft-legal", ".ft-legal p"],
++  routeStepH3: [".route-step h3"],
++  routeStepP: [".route-step p"],
++};
++
++async function runFonts(cdp) {
++  await cdp.send("Page.navigate", { url: URL });
++  await sleep(1800);
++  const widths = [1280, 1440, 1920, 2560, 3840];
++  const out = {};
++  for (const w of widths) {
++    await cdp.send("Emulation.setDeviceMetricsOverride", {
++      width: w,
++      height: 900,
++      deviceScaleFactor: 1,
++      mobile: false,
++    });
++    await sleep(350);
++    out[w] = await cdp.evaluate(`(() => {
++      const sels = ${JSON.stringify(FONT_SELECTORS)};
++      const res = { innerWidth, scrollWidth: document.documentElement.scrollWidth, root: getComputedStyle(document.documentElement).fontSize, container: null, values: {} };
++      const wrap = document.querySelector('.wrap');
++      if (wrap) res.container = Math.round(wrap.getBoundingClientRect().width * 100) / 100;
++      for (const [key, list] of Object.entries(sels)) {
++        let el = null, sel = null;
++        for (const s of list) { el = document.querySelector(s); if (el) { sel = s; break; } }
++        if (!el) { res.values[key] = null; continue; }
++        const cs = getComputedStyle(el);
++        res.values[key] = { sel, fontSize: cs.fontSize, lineHeight: cs.lineHeight, family: cs.fontFamily.split(',')[0] };
++      }
++      const img = document.querySelector('.trips .card .photo');
++      const h3 = document.querySelector('.trips .card h3');
++      res.cardRatio = img && h3 ? +(h3.getBoundingClientRect().height / img.getBoundingClientRect().width).toFixed(4) : null;
++      return res;
++    })()`);
++  }
++  return out;
++}
++
++const { proc, profile } = launchChrome();
++try {
++  const wsUrl = await getWsUrl();
++  const ws = new WebSocket(wsUrl);
++  await new Promise((resolve, reject) => {
++    ws.addEventListener("open", resolve, { once: true });
++    ws.addEventListener("error", reject, { once: true });
++  });
++  const cdp = new CDP(ws);
++  await cdp.send("Page.enable");
++  await cdp.send("Runtime.enable");
++  try { await cdp.send("Page.bringToFront"); } catch {}
++  try { await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }); } catch {}
++  await cdp.send("Emulation.setDeviceMetricsOverride", {
++    width: 1440,
++    height: 900,
++    deviceScaleFactor: 1,
++    mobile: false,
++  });
++  const result = { url: URL, timestamp: new Date().toISOString() };
++  if (mode === "fonts" || mode === "all") result.fonts = await runFonts(cdp);
++  if (mode === "timeline" || mode === "all") result.timeline = await runTimeline(cdp);
++  writeFileSync(OUT, JSON.stringify(result, null, 2));
++  console.log(`Wrote ${OUT}`);
++  if (result.fonts) {
++    for (const [w, data] of Object.entries(result.fonts)) {
++      console.log(`${w}px: container=${data.container} root=${data.root} ` + Object.entries(data.values).filter(([, v]) => v).map(([k, v]) => `${k}=${v.fontSize}`).join(" "));
++    }
++  }
++  if (result.timeline) {
++    for (const sc of result.timeline) {
++      const tl = sc.timeline;
++      if (!tl) { console.log(`${sc.name}: NO TIMELINE`); continue; }
++      const frames = tl.frames;
++      const first = frames[0], mid = frames[Math.floor(frames.length / 2)], last = frames[frames.length - 1];
++      const distinct = (sel, prop) => new Set(frames.map(f => {
++        const it = f.items[sel]; if (!it) return "missing";
++        if (prop === "wi") return it.wi ? it.wi.transform : "none";
++        if (prop === "fl") return it.fl ? it.fl.transform : "none";
++        return it[prop];
++      })).size;
++      const summary = sc.selectors.map(sel => `${sel}:[${["opacity", "transform", "filter", "wi", "fl"].map(p => `${p}=${distinct(sel, p)}`).join(",")}]`).join(" ");
++      console.log(`${sc.name}: before=${JSON.stringify(sc.before)} startScroll=${first?.scrollY} midScroll=${mid?.scrollY} endScroll=${last?.scrollY} frames=${frames.length} ${summary}`);
++      const evNames = tl.events.map(e => `${e.t.toFixed(0)}:${e.name}${e.scrollY !== undefined ? '@' + e.scrollY : ''}`).join(" ");
++      console.log(`  events: ${evNames}`);
++    }
++  }
++  ws.close();
++} finally {
++  try { proc.kill(); } catch {}
++  await sleep(300);
++  try { rmSync(profile, { recursive: true, force: true }); } catch {}
++}

@@ -1,0 +1,149 @@
+---
+import { getSite } from "../data/site";
+import Logo from "./Logo.astro";
+import SplitWords from "./SplitWords.astro";
+import { DE_COPY, TRIPS_DE } from "../i18n";
+
+/*
+ * The footer. Markup/classes are the template's (index.html <footer>):
+ * brand + line + social icons, Company / Trips / Contact columns, the
+ * big wordmark and the legal row (copyright, trust badges, Privacy, Terms).
+ *
+ * - Company rows are getSite().footerAbout (nav pages, FAQ -> /#faq);
+ *   Trips rows are the built trip pages. An empty list drops its
+ *   column, as applyChrome does.
+ * - Contact rows come from lists.footerContact (label is the aria-label);
+ *   no rows means no column.
+ * - Socials are exactly the client's live set (alder: Facebook + Instagram),
+ *   drawn with the fixed glyphs from lib/icons.js.
+ * - Trust badges are biz.trust1 / trust2; an empty badge renders nothing.
+ * - Privacy/Terms links point at the built pages (or the client's URLs);
+ *   an empty URL removes the anchor, as the old build does.
+ */
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const { biz, copy, footerAbout, footerTrips, footerContact, social, privacyUrl, termsUrl } = getSite();
+const isHome = currentPath === "/";
+const trusts = [biz.trust1, biz.trust2].map((t) => (t || "").trim()).filter(Boolean);
+/* footer wordmark lockup: the brand ("Dream Trips.") large on its own
+   full-width line, the place ("Hurghada") smaller beneath it */
+const wordmarkMain = String(biz.brand || "").trim();
+const wordmarkSub = "Hurghada";
+const TRUST_DE = ["Lokales Team in Hurghada", "Hoteltransfer inklusive"];
+const PAGE_DE: Record<string, string> = {
+  "/about/": "Über uns",
+  "/trips/": "Ausflüge",
+  "/reviews/": "Gästestimmen",
+  "/#faq": "FAQ",
+  "/faq/": "FAQ",
+  "/contact/": "Trip planen",
+  "/privacy/": "Datenschutz",
+  "/terms/": "AGB",
+  "/areas/": "Wo wir hinfahren",
+  "/trip-areas/": "Wo wir hinfahren",
+  "/projects/": "Orte",
+};
+
+/* Fixed footer social glyphs, verbatim from lib/icons.js SOCIAL (24-unit box). */
+const SOCIAL_GLYPHS: Record<string, string> = {
+  facebook: '<path fill="currentColor" d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4z"/>',
+  instagram: '<path fill="currentColor" d="M16 7a1 1 0 1 1 2 0a1 1 0 0 1-2 0"/><path fill="currentColor" fill-rule="evenodd" d="M12 7.25a4.75 4.75 0 1 0 0 9.5a4.75 4.75 0 0 0 0-9.5M8.75 12a3.25 3.25 0 1 1 6.5 0a3.25 3.25 0 0 1-6.5 0" clip-rule="evenodd"/><path fill="currentColor" fill-rule="evenodd" d="M17.258 2.833a47.7 47.7 0 0 0-10.516 0c-2.012.225-3.637 1.81-3.873 3.832a46 46 0 0 0 0 10.67c.236 2.022 1.86 3.607 3.873 3.832a47.8 47.8 0 0 0 10.516 0c2.012-.225 3.637-1.81 3.873-3.832a46 46 0 0 0 0-10.67c-.236-2.022-1.86-3.607-3.873-3.832m-10.35 1.49a46.2 46.2 0 0 1 10.184 0c1.33.15 2.395 1.199 2.55 2.517a44.4 44.4 0 0 1 0 10.32a2.89 2.89 0 0 1-2.55 2.516a46.2 46.2 0 0 1-10.184 0a2.89 2.89 0 0 1-2.55-2.516a44.4 44.4 0 0 1 0-10.32a2.89 2.89 0 0 1 2.55-2.516" clip-rule="evenodd"/>',
+  youtube: '<rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>',
+  x: '<path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  google: '<path d="m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z" fill="currentColor"/>',
+};
+
+/* Footer contact row icons (lib/icons.js iconSvg); "none" draws nothing. */
+const ICON_GLYPHS: Record<string, string> = {
+  "arrow-right": '<path d="M3 8h10M9 4l4 4-4 4"/>',
+  "arrow-up-right": '<path d="M5 11 11 5M6 5h5v5"/>',
+  calendar: '<path d="M4 6h16v14H4zM8 3v5M16 3v5M4 10h16"/>',
+};
+function iconSvg(name: string): string {
+  const key = String(name || "none").trim();
+  if (key === "phone") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp"/></svg>';
+  if (key === "mail") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-mail01"/></svg>';
+  if (key === "clock") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>';
+  if (key === "pin") return '<svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>';
+  if (!ICON_GLYPHS[key]) return "";
+  const grid16 = key === "arrow-right" || key === "arrow-up-right";
+  const box = grid16 ? "0 0 16 16" : "0 0 24 24";
+  const sw = grid16 ? "1.6" : "1.8";
+  return '<svg viewBox="' + box + '" fill="none" stroke="currentColor" stroke-width="' + sw + '" aria-hidden="true" focusable="false">' + ICON_GLYPHS[key] + "</svg>";
+}
+---
+<footer class="ft" aria-label={copy.ariaFooter} data-theme="dark">
+  <div class="wrap ft-in">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <Logo href={isHome ? "#top" : "/"} />
+        <p><SplitWords text={copy.footerLine ?? ""} /><span class="sr" data-de={DE_COPY.footerLine}>{(copy.footerLine ?? "").trim()}</span></p>
+        {social.length > 0 && (
+          <div class="ft-social">
+            {social.map((s) => (
+              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} data-social={s.platform}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><Fragment set:html={SOCIAL_GLYPHS[s.platform] ?? ""} /></svg>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+      {footerAbout.length > 0 && (
+        <div class="ft-col">
+          <h3><SplitWords text={copy.footerAboutTitle ?? ""} /><span class="sr" data-de={DE_COPY.footerAboutTitle}>{(copy.footerAboutTitle ?? "").trim()}</span></h3>
+          <ul data-list="footerAbout">
+            {footerAbout.map((p) => (
+              <li><a href={p.path} aria-current={p.path === currentPath ? "page" : undefined}><SplitWords text={p.label} /><span class="sr" data-de={PAGE_DE[p.path]}>{p.label.trim()}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {footerTrips.length > 0 && (
+        <div class="ft-col">
+          <h3><SplitWords text={copy.footerTripsTitle ?? ""} /><span class="sr" data-de={DE_COPY.footerTripsTitle}>{(copy.footerTripsTitle ?? "").trim()}</span></h3>
+          <ul data-list="footerTrips">
+            {footerTrips.map((p) => (
+              <li><a href={p.path}><SplitWords text={p.label} /><span class="sr" data-de={TRIPS_DE[p.path.split("/").filter(Boolean).pop() ?? ""]?.title}>{p.label.trim()}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {footerContact.length > 0 && (
+        <div class="ft-col" data-contact-col>
+          <h3><SplitWords text={copy.footerContactTitle ?? ""} /><span class="sr" data-de={DE_COPY.footerContactTitle}>{(copy.footerContactTitle ?? "").trim()}</span></h3>
+          <ul data-list="footerContact">
+            {footerContact.map((row) => {
+              const glyph = iconSvg(row.icon);
+              return row.href ? (
+                <li><a href={row.href} aria-label={row.label} target={row.href.startsWith("https://wa.me/") ? "_blank" : undefined} rel={row.href.startsWith("https://wa.me/") ? "noopener" : undefined}>{glyph && <Fragment set:html={glyph} />}<SplitWords text={row.value} /><span class="sr">{row.value.trim()}</span></a></li>
+              ) : (
+                <li aria-label={row.label}>{glyph && <Fragment set:html={glyph} />}<SplitWords text={row.value} /><span class="sr">{row.value.trim()}</span></li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+    <div class="ft-wordmark" aria-hidden="true">
+      <div class="ft-word">
+        <span class="ft-word-main fw">{wordmarkMain}</span>
+        <span class="ft-word-sub">{wordmarkSub}<b>{biz.brandAccent}</b></span>
+      </div>
+    </div>
+    <div class="ft-legal">
+      <p><SplitWords text={copy.footerCopyright ?? ""} /><span class="sr" data-de={DE_COPY.footerCopyright}>{(copy.footerCopyright ?? "").trim()}</span></p>
+      {trusts.length > 0 && (
+        <span class="ft-trust">
+          {trusts.map((t, i) => <span><SplitWords text={t} /><span class="sr" data-de={TRUST_DE[i]}>{t.trim()}</span></span>)}
+        </span>
+      )}
+      <span class="ft-legal-links">
+        {privacyUrl && <a href={privacyUrl}><SplitWords text={copy.footerPrivacyLabel ?? ""} /><span class="sr" data-de={DE_COPY.footerPrivacyLabel}>{(copy.footerPrivacyLabel ?? "").trim()}</span></a>}
+        {termsUrl && <a href={termsUrl}><SplitWords text={copy.footerTermsLabel ?? ""} /><span class="sr" data-de={DE_COPY.footerTermsLabel}>{(copy.footerTermsLabel ?? "").trim()}</span></a>}
+      </span>
+    </div>
+  </div>
+</footer>

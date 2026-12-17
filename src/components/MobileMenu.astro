@@ -1,0 +1,43 @@
+---
+import { getSite } from "../data/site";
+import Logo from "./Logo.astro";
+import EstimateButton from "./EstimateButton.astro";
+import LangToggle from "./LangToggle.astro";
+import { NAV_ITEMS } from "../i18n";
+import { DE_COPY } from "../i18n";
+
+/*
+ * The open-menu overlay (template's .menu): same 5 nav rows as the header,
+ * each wrapped in the .mk mask / .mi line spans; rows reveal together.
+ * No WhatsApp button and no menu-foot row (removed by request).
+ */
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const { copy } = getSite();
+const isHome = currentPath === "/";
+const rows = NAV_ITEMS.map((n) => ({
+  path: isHome ? `#${n.anchor}` : `/#${n.anchor}`,
+  label: n.en,
+  de: n.de,
+}));
+---
+<div class="menu" id="menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" data-de-aria="Menü" aria-hidden="true">
+  <div class="menu-top">
+    <Logo href={isHome ? "#top" : "/"} tabindex="-1" />
+    <div class="menu-acts">
+      <LangToggle />
+      <EstimateButton deLabel={DE_COPY.btnEstimate} />
+      <button class="menu-close" type="button" aria-label="Close menu" data-de-aria="Menü schließen">
+        <svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+  <nav aria-label={copy.ariaMobileNav}>
+    {rows.map((p, i) => (
+      <a href={p.path}><span class="mk"><span class="mi" data-de={p.de}>{p.label}</span></span></a>
+    ))}
+  </nav>
+</div>

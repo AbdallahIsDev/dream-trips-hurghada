@@ -1,0 +1,897 @@
+diff -ruN original/src/components/FontDebugPanel.astro modified/src/components/FontDebugPanel.astro
+--- original/src/components/FontDebugPanel.astro	1970-01-01 02:00:00.000000000 +0200
++++ modified/src/components/FontDebugPanel.astro	2026-12-16 16:24:58.255575200 +0200
+@@ -0,0 +1,129 @@
++---
++/*
++ * Font debug panel (dev tool, not a site feature).
++ *
++ * Enabled only when import.meta.env.DEV (dev server) or the URL carries
++ * ?debug=fonts — checked by the inline script below, which removes the
++ * panel from the DOM when neither holds, so production visitors never see
++ * it. Switching the family sets --font-heading on <html> (the variable the
++ * heading rules in travel.css/home.css/subpages.css use), the line-height
++ * slider sets --lh-factor (a multiplier: 1 = unchanged; each heading rule
++ * computes calc(base-lh * var(--lh-factor))) and the letter-spacing slider
++ * sets --ls-add (added em on top of each rule's base tracking). Choices
++ * persist in localStorage (font-debug-family / -lh / -ls) and are
++ * re-applied immediately when this script runs; after any change the split
++ * words are re-split/re-armed and ScrollTrigger refreshes (debounced) so
++ * triggers stay correct under the new metrics.
++ */
++const fontDebugDev = String(import.meta.env.DEV);
++---
++
++<aside id="font-debug" aria-label="Font debug" style="position:fixed;right:12px;bottom:12px;z-index:9999;width:250px;max-width:calc(100vw - 24px);background:rgb(8 46 50 / 0.94);color:#fbf7ee;border-radius:8px;box-shadow:0 8px 30px rgb(0 0 0 / 0.35);font:13px/1.45 system-ui,sans-serif;padding:10px 12px">
++  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
++    <strong style="font-size:13px;letter-spacing:0.02em">Font debug</strong>
++    <button id="font-debug-toggle" type="button" aria-label="Toggle font debug panel" aria-expanded="true" style="background:none;border:1px solid rgb(251 247 238 / 0.4);color:inherit;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit">Hide</button>
++  </div>
++  <div id="font-debug-body">
++    <div style="margin-top:10px">
++      <label for="font-debug-family">Font Family</label>
++      <select id="font-debug-family" aria-label="Font Family" style="width:100%;margin-top:4px;padding:5px;border-radius:4px;border:1px solid rgb(251 247 238 / 0.4);background:#0b3a3f;color:inherit;font:inherit">
++        <option value="Sentient">Sentient (default)</option>
++        <option value="Gambetta">Gambetta</option>
++        <option value="Gambarino">Gambarino</option>
++        <option value="Rowan">Rowan</option>
++        <option value="Zodiak">Zodiak</option>
++      </select>
++    </div>
++    <div style="margin-top:10px">
++      <label for="font-debug-lh">Line Height (× base)</label>
++      <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
++        <input id="font-debug-lh" type="range" min="0.8" max="1.6" step="0.01" value="1" aria-label="Line Height" style="flex:1;min-width:0" />
++        <output id="font-debug-lh-out" aria-label="Line height value">1.00</output>
++        <button id="font-debug-lh-reset" type="button" aria-label="Reset line height" style="background:none;border:1px solid rgb(251 247 238 / 0.4);color:inherit;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit">Reset</button>
++      </div>
++    </div>
++    <div style="margin-top:10px">
++      <label for="font-debug-ls">Letter Spacing (em)</label>
++      <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
++        <input id="font-debug-ls" type="range" min="-0.08" max="0.1" step="0.005" value="0" aria-label="Letter Spacing" style="flex:1;min-width:0" />
++        <output id="font-debug-ls-out" aria-label="Letter spacing value">0.000em</output>
++        <button id="font-debug-ls-reset" type="button" aria-label="Reset letter spacing" style="background:none;border:1px solid rgb(251 247 238 / 0.4);color:inherit;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit">Reset</button>
++      </div>
++    </div>
++  </div>
++</aside>
++
++<script define:vars={{ fontDebugDev }}>
++(function () {
++  var panel = document.getElementById('font-debug');
++  if (!panel) return;
++  var enabled = false;
++  try {
++    enabled = fontDebugDev === "true" || new URLSearchParams(location.search).get('debug') === 'fonts';
++  } catch (e) {}
++  if (!enabled) { panel.remove(); return; }
++  var root = document.documentElement;
++  var familySel = document.getElementById('font-debug-family');
++  var lhRange = document.getElementById('font-debug-lh');
++  var lhOut = document.getElementById('font-debug-lh-out');
++  var lsRange = document.getElementById('font-debug-ls');
++  var lsOut = document.getElementById('font-debug-ls-out');
++  var refreshTimer = 0;
++  function scheduleRefresh() {
++    clearTimeout(refreshTimer);
++    refreshTimer = setTimeout(function () {
++      try { if (window.__resplitAll) window.__resplitAll(false); } catch (e) {}
++      try { if (window.gsap && window.gsap.ScrollTrigger) window.gsap.ScrollTrigger.refresh(); } catch (e) {}
++    }, 50);
++  }
++  function applyFamily(fam) {
++    root.style.setProperty('--font-heading', '"' + fam + '", Georgia, serif');
++  }
++  function applyLh(v) {
++    root.style.setProperty('--lh-factor', String(v));
++    lhOut.textContent = Number(v).toFixed(2);
++  }
++  function applyLs(v) {
++    root.style.setProperty('--ls-add', String(v) + 'em');
++    lsOut.textContent = Number(v).toFixed(3) + 'em';
++  }
++  function store(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
++  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
++  /* restore persisted choices immediately (this script is at body end, so
++     there can be a brief default-font flash in this dev-only tool) */
++  var fam = read('font-debug-family');
++  if (fam && familySel.querySelector('option[value="' + fam + '"]')) { familySel.value = fam; applyFamily(fam); }
++  var lh = read('font-debug-lh');
++  if (lh !== null && lhRange) { lhRange.value = lh; applyLh(lh); }
++  var ls = read('font-debug-ls');
++  if (ls !== null && lsRange) { lsRange.value = ls; applyLs(ls); }
++  familySel.addEventListener('change', function () {
++    applyFamily(familySel.value); store('font-debug-family', familySel.value); scheduleRefresh();
++  });
++  lhRange.addEventListener('input', function () {
++    applyLh(lhRange.value); store('font-debug-lh', lhRange.value); scheduleRefresh();
++  });
++  lsRange.addEventListener('input', function () {
++    applyLs(lsRange.value); store('font-debug-ls', lsRange.value); scheduleRefresh();
++  });
++  document.getElementById('font-debug-lh-reset').addEventListener('click', function () {
++    lhRange.value = '1'; applyLh(1); store('font-debug-lh', '1'); scheduleRefresh();
++  });
++  document.getElementById('font-debug-ls-reset').addEventListener('click', function () {
++    lsRange.value = '0'; applyLs(0); store('font-debug-ls', '0'); scheduleRefresh();
++  });
++  var toggle = document.getElementById('font-debug-toggle');
++  var body = document.getElementById('font-debug-body');
++  toggle.addEventListener('click', function () {
++    var open = body.style.display !== 'none';
++    body.style.display = open ? 'none' : '';
++    toggle.setAttribute('aria-expanded', String(!open));
++    toggle.textContent = open ? 'Show' : 'Hide';
++  });
++  if (document.fonts && document.fonts.ready) {
++    document.fonts.ready.then(function () {
++      try { if (window.gsap && window.gsap.ScrollTrigger) window.gsap.ScrollTrigger.refresh(); } catch (e) {}
++    });
++  }
++})();
++</script>
+diff -ruN original/src/layouts/BaseLayout.astro modified/src/layouts/BaseLayout.astro
+--- original/src/layouts/BaseLayout.astro	2026-12-15 07:01:49.464799700 +0200
++++ modified/src/layouts/BaseLayout.astro	2026-12-16 16:27:22.033375000 +0200
+@@ -8,6 +8,7 @@
+ import MobileMenu from "../components/MobileMenu.astro";
+ import Footer from "../components/Footer.astro";
+ import EstimateModal from "../components/EstimateModal";
++import FontDebugPanel from "../components/FontDebugPanel.astro";
+ import { DE_COPY, META_DE, TRIPS_DE } from "../i18n";
+ import { WHATSAPP_NUMBER, SITE_URL, IS_LIVE_SITE, pageUrl, HERO_IMAGE } from "../config";
+ 
+@@ -156,6 +157,9 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="robots" content={robotsContent} />
+     {currentPath === "/" && <link rel="preload" as="image" imagesrcset={heroPreloadSrcset} imagesizes="100vw" fetchpriority="high" />}
++    {/* default heading font (--font-heading: Sentient) — preload only this
++        one; the other serif candidates load on demand via the debug panel */}
++    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/sentient-variable.woff2" crossorigin="anonymous" fetchpriority="high" />
+     {biz.themeColor && <meta name="theme-color" content={biz.themeColor} />}
+     <title>{pageTitle}</title>
+     {pageDesc && <meta name="description" content={pageDesc} />}
+@@ -610,7 +614,7 @@
+         done(); return;
+       }
+       gsap.registerPlugin(ScrollTrigger);
+-      var SEL = '.hero h1,.sub,.about-sub,.sign p,.trips h2,.trips .intro,.card h3,.card p,.travel-how h2,.how2-sub,.sec-head h2,.cta-sec h2,.cta-sub,.sec-head .sum,.sh-r p,.sub2';
++      var SEL = '.hero h1,.sub,.about-sub,.sign p,.trips h2,.trips .intro,.card h3,.card p,.travel-how h2,.how2-sub,.sec-head h2,.cta-sec h2,.cta-sub,.sec-head .sum,.sh-r p,.sub2,.page-title,.trip-part h2';
+       var splitEls = [], splitState = new WeakMap();
+       window.__splitState = splitState;
+       function split(el) {
+@@ -657,39 +661,74 @@
+         rec.parts.forEach(function (p, i) { p.parent.insertBefore(document.createTextNode(values[i]), p.parent.childNodes[p.index] || null); });
+         splitState.delete(el);
+       }
+-      function arm(el, words, started) {
++      function arm(el, words, started, playing) {
+         var rec = splitState.get(el); if (!rec) return;
+         var vars = { yPercent: 0, duration: .9, ease: 'power3.out', stagger: Math.min(.035, .45 / words.length) };
+         if (el.matches('.trips .intro')) vars.delay = .25;
+         rec.started = !!started;
+         if (el.closest('footer')) { gsap.set(words, { yPercent: 0 }); return; }
++        /* `playing`: the reveal tween was still in flight when a resplit
++           rebuilt the word spans (boot-time language apply / panel change /
++           manual toggle). The new spans are fresh nodes at rest, so replay
++           the reveal from the hidden state instead of snapping to the end
++           state — this was the reload-at-scroll-position snap: the boot
++           __resplitAll landed ~100ms after in-view triggers fired. */
+         if (el.closest('.hero')) {
+           vars.delay = el.matches('h1') ? .15 : .4;
+-          if (started) gsap.set(words, { yPercent: 0 });
++          if (started && !playing) gsap.set(words, { yPercent: 0 });
+           else { gsap.set(words, { yPercent: 115 }); gsap.to(words, vars); rec.started = true; }
+           return;
+         }
+-        if (started) gsap.set(words, { yPercent: 0 });
++        if (playing) { gsap.set(words, { yPercent: 115 }); gsap.to(words, vars); rec.started = true; }
++        else if (started) gsap.set(words, { yPercent: 0 });
+         else { gsap.set(words, { yPercent: 115 }); rec.st = ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () { rec.started = true; gsap.to(words, vars); } }); }
+       }
+       window.__resplitAll = function (useOriginal) {
+         splitEls.forEach(function (el) {
+           var rec = splitState.get(el); if (!rec) return;
+           var started = rec.started;
++          var playing = !!(rec.words && rec.words.length && gsap.isTweening(rec.words));
+           unsplit(el, useOriginal);
+           var words = split(el); if (!words.length) return;
+-          arm(el, words, started);
++          arm(el, words, started, playing);
+         });
+         if (window.__refreshFooterWords) window.__refreshFooterWords();
+         if (window.ScrollTrigger) ScrollTrigger.refresh();
+       };
+-      document.querySelectorAll(SEL).forEach(function (el) {
+-        if (!el.textContent.trim()) return;
+-        var words = split(el); if (!words.length) return;
+-        gsap.set(words, { yPercent: 115 });
+-        arm(el, words, false);
++      /* Gate the initial split+arm on document.fonts.ready: triggers created
++         before the heading font swaps in measure with fallback metrics, and
++         on a reload with scroll restoration the browser may already sit at
++         the restored position — in-view triggers then fire during the first
++         layout pass and complete before first paint (the reload snap).
++         split-pending (head script, 3s failsafe) keeps the listed text
++         hidden until this runs, so there is no flash. (The boot-time
++         language __resplitAll can still land mid-reveal — fonts.ready
++         resolves as a microtask before the later language script — so
++         arm() replays in-flight reveals on the rebuilt spans instead of
++         snapping them to their end state; see arm().) */
++      var splitInit = function () {
++        document.querySelectorAll(SEL).forEach(function (el) {
++          if (!el.textContent.trim()) return;
++          var words = split(el); if (!words.length) return;
++          gsap.set(words, { yPercent: 115 });
++          arm(el, words, false);
++        });
++        done();
++        if (window.ScrollTrigger) ScrollTrigger.refresh();
++      };
++      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(splitInit); }
++      else { splitInit(); }
++      /* debounced layout refresh on resize/orientation (word spans survive
++         rewrap, so triggers only need re-measuring, not a re-split) */
++      var resizeTimer = 0;
++      addEventListener('resize', function () {
++        clearTimeout(resizeTimer);
++        resizeTimer = setTimeout(function () { try { if (window.ScrollTrigger) ScrollTrigger.refresh(); } catch (e) {} }, 150);
++      });
++      addEventListener('orientationchange', function () {
++        clearTimeout(resizeTimer);
++        resizeTimer = setTimeout(function () { try { if (window.ScrollTrigger) ScrollTrigger.refresh(); } catch (e) {} }, 150);
+       });
+-      done();
+ 
+       /* HOW WE WORK steps progress: the old .steps/.step markup was replaced by
+          .how2-steps (HowWorkSection.astro, own IntersectionObserver reveal);
+@@ -727,7 +766,12 @@
+       pick('.rv, .fi', 'card');
+       pick('.ba .pairs', 'ba');
+       pick('main .btn, .ba-nav button', 'btn', 'header, .menu, .est, .dbg');
+-      pick('.label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 span, .stars', 'flag', '.est, .menu, .dbg');
++      pick('.label, .badge, .trust > span, .micro, .cta-micro, .stats p, .stats .num, .card-price, .tag, .pair figcaption, .who2 span, .stars', 'flag', '.est, .menu, .dbg');
++      /* footer texts are NOT picked here: the footer sits fixed behind
++         .page, so its rects intersect the viewport from load and an
++         IntersectionObserver reveal would play unseen behind the page.
++         They are marked as manual items in the footer system below
++         instead, gated on the footer actually being uncovered. */
+       html.classList.remove('rv-pre');
+       if (HERO.length) {
+         void html.offsetWidth;
+@@ -798,6 +842,7 @@
+         var manual = [];
+         [].forEach.call(ft.querySelectorAll('.ft-brand .logo, .ft-social a'), function (el) { manual.push([el, 'btn']); });
+         [].forEach.call(ft.querySelectorAll('.ft-trust > span'), function (el) { manual.push([el, 'flag']); });
++        [].forEach.call(ft.querySelectorAll('.ft-col h3, .ft-col a, .ft-legal p, .ft-legal-links a, .ft-brand p'), function (el) { manual.push([el, 'flag']); });
+         manual.forEach(function (m) { items.push({ el: m[0], kind: 'mark', done: false }); });
+ 
+         var sticky = function () { return !html.classList.contains('ft-tall'); };
+@@ -1120,5 +1165,7 @@
+       setLang(lang, false);
+     })();
+     </script>
++    {/* dev-only font debug panel: self-removes in production unless ?debug=fonts */}
++    <FontDebugPanel />
+   </body>
+ </html>
+diff -ruN original/src/styles/home.css modified/src/styles/home.css
+--- original/src/styles/home.css	2026-12-15 07:01:53.357859000 +0200
++++ modified/src/styles/home.css	2026-12-16 16:24:33.803165600 +0200
+@@ -237,9 +237,9 @@
+ 
+ h1 {
+   font-weight: 400;
+-  font-size: clamp(36px, 3.5vw, 56px);
+-  line-height: 1.2;
+-  letter-spacing: -0.03em;
++  font-size: clamp(36px, 3.75cqw, 56px);
++  line-height: calc(1.2 * var(--lh-factor, 1));
++  letter-spacing: calc(-0.03em + var(--ls-add, 0em));
+   color: var(--white);
+ }
+ 
+@@ -289,10 +289,10 @@
+ }
+ 
+ .num {
+-  font-size: clamp(38px, 6vw, 96px);
++  font-size: clamp(38px, 6.43cqw, 96px);
+   font-weight: 500;
+-  letter-spacing: -0.04em;
+-  line-height: 1;
++  letter-spacing: calc(-0.04em + var(--ls-add, 0em));
++  line-height: calc(1 * var(--lh-factor, 1));
+   font-variant-numeric: tabular-nums;
+   color: var(--white);
+ }
+@@ -391,7 +391,7 @@
+ }
+ 
+ .reveal {
+-  font-size: clamp(22px, 2.2vw, 28px);
++  font-size: clamp(22px, 2.38cqw, 28px);
+   line-height: 1.28;
+   letter-spacing: -0.02em;
+   color: var(--ink);
+@@ -439,10 +439,10 @@
+ }
+ 
+ .trips h2 {
+-  font-size: clamp(32px, 3.6vw, 44px);
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+-  letter-spacing: -0.035em;
+-  line-height: 1.05;
++  letter-spacing: calc(-0.035em + var(--ls-add, 0em));
++  line-height: calc(1.05 * var(--lh-factor, 1));
+   color: var(--ink);
+   max-width: 16em;
+ }
+@@ -481,10 +481,10 @@
+ 
+ .card h2,
+ .card h3 {
+-  font-size: clamp(18px, 1.6vw, 24px);
++  font-size: clamp(18px, 1.71cqw, 24px);
+   font-weight: 600;
+-  letter-spacing: -0.02em;
+-  line-height: 1.15;
++  letter-spacing: calc(-0.02em + var(--ls-add, 0em));
++  line-height: calc(1.15 * var(--lh-factor, 1));
+   color: var(--ink);
+ }
+ 
+@@ -550,10 +550,10 @@
+ }
+ 
+ .hws h2 {
+-  font-size: clamp(32px, 3.6vw, 44px);
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+-  letter-spacing: -0.035em;
+-  line-height: 1.05;
++  letter-spacing: calc(-0.035em + var(--ls-add, 0em));
++  line-height: calc(1.05 * var(--lh-factor, 1));
+   color: var(--ink);
+   max-width: 14em;
+ }
+@@ -652,10 +652,10 @@
+ }
+ 
+ .step h3 {
+-  font-size: clamp(20px, 1.6vw, 24px);
++  font-size: clamp(20px, 1.71cqw, 24px);
+   font-weight: 550;
+-  letter-spacing: -0.02em;
+-  line-height: 1.15;
++  letter-spacing: calc(-0.02em + var(--ls-add, 0em));
++  line-height: calc(1.15 * var(--lh-factor, 1));
+   color: var(--cream);
+   opacity: 0.45;
+   transition: opacity 0.45s ease;
+@@ -879,7 +879,7 @@
+    text for screen readers, the .sw wraps are aria-hidden, and the split script
+    only animates the existing .wi words. split-pending still hides the targets
+    from first paint until that script runs (3s failsafe in the head script). */
+-html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .trips h2, .trips .intro, .card h3, .card p, .travel-how h2, .how2-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2) {
++html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .trips h2, .trips .intro, .card h3, .card p, .travel-how h2, .how2-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .page-title, .trip-part h2, .how2-copy h2) {
+   visibility: hidden;
+ }
+ 
+@@ -922,10 +922,10 @@
+ }
+ 
+ .sec-head h2 {
+-  font-size: clamp(32px, 3.6vw, 44px);
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+-  letter-spacing: -0.035em;
+-  line-height: 1.05;
++  letter-spacing: calc(-0.035em + var(--ls-add, 0em));
++  line-height: calc(1.05 * var(--lh-factor, 1));
+   color: var(--ink);
+   max-width: 16em;
+ }
+@@ -1165,7 +1165,7 @@
+ }
+ 
+ .rv blockquote {
+-  font-size: clamp(16px, 1.3vw, 19px);
++  font-size: clamp(16px, 1.39cqw, 19px);
+   line-height: 1.5;
+   color: var(--ink);
+   margin: 0;
+@@ -1173,7 +1173,7 @@
+ 
+ .rv-feat blockquote,
+ .rv-text blockquote {
+-  font-size: clamp(20px, 1.9vw, 28px);
++  font-size: clamp(20px, 2.03cqw, 28px);
+   line-height: 1.3;
+   letter-spacing: -0.02em;
+   font-weight: 500;
+@@ -1313,8 +1313,8 @@
+   background: none;
+   border: 0;
+   padding: 20px 0;
+-  font: 500 clamp(18px, 1.6vw, 22px) var(--f);
+-  letter-spacing: -0.01em;
++  font: 500 clamp(18px, 1.72cqw, 22px) var(--font-heading);
++  letter-spacing: calc(-0.01em + var(--ls-add, 0em));
+   color: var(--ink);
+   cursor: pointer;
+ }
+@@ -1401,10 +1401,10 @@
+ }
+ 
+ .cta-sec h2 {
+-  font-size: clamp(32px, 4vw, 64px);
++  font-size: clamp(32px, 4.29cqw, 64px);
+   font-weight: 450;
+-  letter-spacing: -0.025em;
+-  line-height: 1;
++  letter-spacing: calc(-0.025em + var(--ls-add, 0em));
++  line-height: calc(1 * var(--lh-factor, 1));
+   max-width: 14em;
+   color: var(--white);
+ }
+@@ -1663,7 +1663,7 @@
+ 
+ /* FIRST PAINT: the head script sets html.rv-pre, hiding the same elements the
+    reveal script is going to mark; it drops rv-pre in the same task. */
+-html.rv-pre :is(.rv, .fi, main .btn, .ba-nav button, .label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 span, .stars):not(:is(.est, .menu, .dbg, header) *) {
++html.rv-pre :is(.rv, .fi, main .btn, .ba-nav button, .label, .badge, .trust > span, .micro, .cta-micro, .stats p, .stats .num, .card-price, .tag, .pair figcaption, .who2 span, .stars, .ft-col h3, .ft-col a, .ft-legal p, .ft-legal-links a, .ft-brand p):not(:is(.est, .menu, .dbg, header) *) {
+   opacity: 0;
+ }
+ 
+diff -ruN original/src/styles/site.css modified/src/styles/site.css
+--- original/src/styles/site.css	2026-12-14 08:46:53.891826600 +0200
++++ modified/src/styles/site.css	2026-12-16 16:32:08.745650400 +0200
+@@ -67,9 +67,34 @@
+   --sb-thumb: color-mix(in srgb, var(--sb-accent) var(--sb-idle-opacity), transparent);
+   --sb-thumb-hover: var(--sb-accent); /* 100% opacity */
+ 
+-  --fs: clamp(14px, 0.5vw + 8.5px, 18px);
++  /* Fluid base size in cqw (the .wrap container, capped at --container-max):
++     in-container elements match the old vw formula at 1440px viewport
++     (15.7px at a 1344px container) and freeze at 18px above a ~1815px
++     container instead of shrinking relative to layout that keeps growing
++     at zoom-out / very wide viewports. <body> itself is outside .wrap, so
++     its cqw falls back to small-viewport units (16.2px measured at 1440px,
++     +3% vs the old 15.7px — inside tolerance, and capped at 18px above
++     ~1815px viewport either way). */
++  --fs: clamp(14px, 0.48cqw + 9.3px, 18px);
+   --f: "Marcellus", "Times New Roman", Georgia, serif;
+   --f2: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
++  /* Serif display candidates (@font-face in tokens.css); --font-heading is
++     the ACTIVE heading family — the font debug panel switches it at
++     runtime and persists the choice in localStorage. */
++  --font-sentient: "Sentient", Georgia, serif;
++  --font-gambetta: "Gambetta", Georgia, serif;
++  --font-gambarino: "Gambarino", Georgia, serif;
++  --font-rowan: "Rowan", Georgia, serif;
++  --font-zodiak: "Zodiak", Georgia, serif;
++  --font-heading: var(--font-sentient);
++  /* Font debug panel multipliers (defaults = unchanged); heading rules
++     compute line-height: calc(base * var(--lh-factor)) and
++     letter-spacing: calc(base + var(--ls-add)). */
++  --lh-factor: 1;
++  --ls-add: 0em;
++  /* Main container cap: .wrap (and the header .bar) stop growing at
++     1920px and center; section backgrounds stay full-bleed. */
++  --container-max: 1920px;
+   --radius: 4px;
+   --box-radius: calc(var(--radius) * 1);
+   /* keyboard focus tint tokens (old lines 4808-4818); --legal-shift is set by
+@@ -267,11 +292,19 @@
+   outline-offset: 3px;
+ }
+ 
+-/* the wide global container: full width minus --pad on both sides, centered;
+-   section backgrounds and content share it at every viewport width */
++/* the wide global container: full width minus --pad on both sides, centered,
++   capped at --container-max (1920px); section backgrounds stay full-bleed.
++   container-type makes .wrap the cqw reference for fluid type inside it, so
++   headings track the capped container and freeze proportionally above
++   1920px. inline-size containment is safe here: .wrap's width is set
++   explicitly (calc + max-width), never derived from its contents. The
++   footer's .ft-in is this same element (.wrap.ft-in), so the wordmark's
++   cqw keeps resolving against it — now the capped width. */
+ .wrap {
+   width: calc(100% - 2 * var(--pad));
++  max-width: var(--container-max);
+   margin-inline: auto;
++  container-type: inline-size;
+ }
+ 
+ /* the page column (old lines 264-274): sections stack with --gap, and the
+@@ -691,6 +724,10 @@
+   align-items: stretch;
+   gap: 8px;
+   padding: 0;
++  /* same cap as .wrap: above 1920px the header islands center within the
++     fixed header instead of stretching edge to edge */
++  max-width: var(--container-max);
++  margin-inline: auto;
+ }
+ 
+ .bar > :is(.logo, .links, .right) {
+@@ -727,8 +764,8 @@
+ .logo .word {
+   font-weight: 500;
+   font-size: 22px;
+-  letter-spacing: -0.03em;
+-  line-height: 1;
++  letter-spacing: calc(-0.03em + var(--ls-add, 0em));
++  line-height: calc(1 * var(--lh-factor, 1));
+ }
+ 
+ /* logo lockup text column: brand over the place line */
+@@ -743,8 +780,8 @@
+ .logo .word-sub {
+   font-weight: 500;
+   font-size: 22px;
+-  letter-spacing: -0.03em;
+-  line-height: 1;
++  letter-spacing: calc(-0.03em + var(--ls-add, 0em));
++  line-height: calc(1 * var(--lh-factor, 1));
+   text-transform: none;
+   color: inherit;
+ }
+@@ -899,11 +936,11 @@
+      sets .ft-word to 400, which wins over the 600 below in this file). */
+   font-size: clamp(28px, min(19.22cqw, 22vh), 460px);
+   font-weight: 400;
+-  letter-spacing: 0.04em;
++  letter-spacing: calc(0.04em + var(--ls-add, 0em));
+   /* room for the "g" descender inside the overflow clip; the matching
+      padding on .ft-word below keeps the parent clip clear too, and the
+      negative margins there cancel the extra height in flow */
+-  line-height: 1.02;
++  line-height: calc(1.02 * var(--lh-factor, 1));
+   padding-bottom: 0.18em;
+   color: var(--white);
+   white-space: nowrap;
+@@ -926,8 +963,8 @@
+      the vh cap keeps the footer revealable on shorter viewports */
+   font-size: clamp(28px, min(19.22cqw, 22vh), 460px);
+   font-weight: 600;
+-  letter-spacing: -0.06em;
+-  line-height: 0.9;
++  letter-spacing: calc(-0.06em + var(--ls-add, 0em));
++  line-height: calc(0.9 * var(--lh-factor, 1));
+   color: var(--white);
+   white-space: nowrap;
+   overflow: hidden;
+diff -ruN original/src/styles/subpages.css modified/src/styles/subpages.css
+--- original/src/styles/subpages.css	2026-12-12 05:50:33.421965100 +0200
++++ modified/src/styles/subpages.css	2026-12-16 16:31:07.594560100 +0200
+@@ -70,8 +70,8 @@
+   background: none;
+   border: 0;
+   padding: 20px 0;
+-  font: 500 clamp(18px, 1.6vw, 22px) var(--f);
+-  letter-spacing: -0.01em;
++  font: 500 clamp(18px, 1.72cqw, 22px) var(--font-heading);
++  letter-spacing: calc(-0.01em + var(--ls-add, 0em));
+   color: var(--ink);
+   cursor: pointer;
+ }
+@@ -136,10 +136,10 @@
+ }
+ 
+ .page-title {
+-  font-size: clamp(32px, 3.6vw, 44px);
++  font-size: clamp(32px, 3.91cqw, 44px);
+   font-weight: 450;
+-  letter-spacing: -.035em;
+-  line-height: 1.05;
++  letter-spacing: calc(-.035em + var(--ls-add, 0em));
++  line-height: calc(1.05 * var(--lh-factor, 1));
+   color: var(--white);
+   max-width: 16em
+ }
+@@ -262,10 +262,10 @@
+ }
+ 
+ .trip-row-main h2 {
+-  font-size: clamp(20px, 2.2vw, 28px);
++  font-size: clamp(20px, 2.38cqw, 28px);
+   font-weight: 450;
+-  letter-spacing: -.02em;
+-  line-height: 1.15;
++  letter-spacing: calc(-.02em + var(--ls-add, 0em));
++  line-height: calc(1.15 * var(--lh-factor, 1));
+   color: var(--ink)
+ }
+ 
+@@ -325,10 +325,10 @@
+ 
+ .trip-part h2,
+ .legal-sec h2 {
+-  font-size: clamp(24px, 2.8vw, 32px);
++  font-size: clamp(24px, 3.06cqw, 32px);
+   font-weight: 450;
+-  letter-spacing: -.03em;
+-  line-height: 1.1;
++  letter-spacing: calc(-.03em + var(--ls-add, 0em));
++  line-height: calc(1.1 * var(--lh-factor, 1));
+   color: var(--ink)
+ }
+ 
+@@ -471,10 +471,10 @@
+ 
+ .roof-motif .sec-head h2 {
+   color: var(--white);
+-  font-size: clamp(24px, 2.8vw, 32px);
++  font-size: clamp(24px, 3.06cqw, 32px);
+   font-weight: 450;
+-  letter-spacing: -.03em;
+-  line-height: 1.1
++  letter-spacing: calc(-.03em + var(--ls-add, 0em));
++  line-height: calc(1.1 * var(--lh-factor, 1))
+ }
+ 
+ .roof-track {
+@@ -704,10 +704,10 @@
+    dark dialog, so these restate the same look with page tokens). */
+ .contact-form-title,
+ .contact-sent h2 {
+-  font-size: clamp(24px, 2.8vw, 32px);
++  font-size: clamp(24px, 3.06cqw, 32px);
+   font-weight: 450;
+-  letter-spacing: -.03em;
+-  line-height: 1.1;
++  letter-spacing: calc(-.03em + var(--ls-add, 0em));
++  line-height: calc(1.1 * var(--lh-factor, 1));
+   color: var(--ink)
+ }
+ 
+diff -ruN original/src/styles/tokens.css modified/src/styles/tokens.css
+--- original/src/styles/tokens.css	2026-12-12 11:27:20.435197900 +0200
++++ modified/src/styles/tokens.css	2026-12-16 16:22:39.070502700 +0200
+@@ -22,6 +22,84 @@
+   src: url("/assets/fonts/inter-var.woff2") format("woff2");
+ }
+ 
++/* Serif display candidates (Fontshare variable fonts, wght ranges from each
++   file's fvar table; Gambarino ships only a static Regular). Installed from
++   the *_Complete.zip archives in Downloads — chosen variable woff2 per
++   family, licence in /assets/fonts/licenses/fontshare-FFL.txt. The active
++   heading family is --font-heading in site.css (default Sentient); the
++   others load on demand when the font debug panel switches to them. */
++@font-face {
++  font-family: "Sentient";
++  font-style: normal;
++  font-weight: 200 700;
++  font-display: swap;
++  src: url("/assets/fonts/sentient-variable.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Sentient";
++  font-style: italic;
++  font-weight: 200 700;
++  font-display: swap;
++  src: url("/assets/fonts/sentient-variable-italic.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Gambetta";
++  font-style: normal;
++  font-weight: 300 700;
++  font-display: swap;
++  src: url("/assets/fonts/gambetta-variable.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Gambetta";
++  font-style: italic;
++  font-weight: 300 700;
++  font-display: swap;
++  src: url("/assets/fonts/gambetta-variable-italic.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Gambarino";
++  font-style: normal;
++  font-weight: 400;
++  font-display: swap;
++  src: url("/assets/fonts/gambarino-regular.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Rowan";
++  font-style: normal;
++  font-weight: 300 700;
++  font-display: swap;
++  src: url("/assets/fonts/rowan-variable.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Rowan";
++  font-style: italic;
++  font-weight: 300 700;
++  font-display: swap;
++  src: url("/assets/fonts/rowan-variable-italic.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Zodiak";
++  font-style: normal;
++  font-weight: 100 900;
++  font-display: swap;
++  src: url("/assets/fonts/zodiak-variable.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Zodiak";
++  font-style: italic;
++  font-weight: 100 900;
++  font-display: swap;
++  src: url("/assets/fonts/zodiak-variable-italic.woff2") format("woff2");
++}
++
+ @theme {
+   /* Core palette */
+   --color-white: #fffdf7;
+@@ -65,8 +143,12 @@
+   --border-hairline: 1px;
+   --border-focus-ring: 2px;
+ 
+-  /* Fluid base font size */
+-  --fs: clamp(14px, 0.5vw + 8.5px, 18px);
++  /* Fluid base font size: cqw against the .wrap container (see site.css
++     --fs) so type freezes proportionally above the 1920px container cap
++     instead of shrinking relative to growing layout at zoom-out. On
++     elements outside any container cqw falls back to small-viewport units,
++     which the 18px clamp max still caps identically. */
++  --fs: clamp(14px, 0.48cqw + 9.3px, 18px);
+ 
+   --background: #fbf7ee;
+   --foreground: #082e32;
+diff -ruN original/src/styles/travel.css modified/src/styles/travel.css
+--- original/src/styles/travel.css	2026-12-15 06:52:57.737291800 +0200
++++ modified/src/styles/travel.css	2026-12-16 16:23:46.745853200 +0200
+@@ -12,9 +12,9 @@
+ }
+ 
+ h1, h2, h3, h4, .ft-word, .logo .word, .logo .word-sub {
+-  font-family: var(--f);
++  font-family: var(--font-heading);
+   font-weight: 400;
+-  letter-spacing: -0.015em;
++  letter-spacing: calc(-0.015em + var(--ls-add, 0em));
+ }
+ 
+ .hl { color: var(--lagoon); }
+@@ -70,9 +70,12 @@
+ 
+ .travel-hero-copy h1 {
+   color: var(--white);
+-  font-size: clamp(40px, 6vw, 96px);
+-  line-height: 1.1;
+-  letter-spacing: -0.04em;
++  /* cqw vs the .wrap hero column: 6.43cqw = 86.4px at the 1440px viewport
++     (1344px container), same as 6vw before; freezes at 96px above a
++     ~1493px container so text tracks the capped layout at zoom-out */
++  font-size: clamp(40px, 6.43cqw, 96px);
++  line-height: calc(1.1 * var(--lh-factor, 1));
++  letter-spacing: calc(-0.04em + var(--ls-add, 0em));
+   text-wrap: balance;
+ }
+ 
+@@ -84,7 +87,7 @@
+ .travel-hero-side { max-width: 460px; margin-left: auto; }
+ .travel-hero .sub {
+   color: rgb(255 255 255 / 0.85);
+-  font-size: clamp(15px, 1.4vw, 20px);
++  font-size: clamp(15px, 1.5cqw, 20px);
+   line-height: 1.55;
+   max-width: 43ch;
+   /* fill the line, then wrap; the global balance rule made the two lines
+@@ -156,12 +159,12 @@
+ 
+ /* ---------- section heads ---------- */
+ .sec-head h2, .hws-head h2, .faq h2, .trips h2, .about h2 {
+-  font-family: var(--f);
++  font-family: var(--font-heading);
+   font-weight: 400;
+-  line-height: 0.98;
+-  letter-spacing: -0.025em;
++  line-height: calc(0.98 * var(--lh-factor, 1));
++  letter-spacing: calc(-0.025em + var(--ls-add, 0em));
+ }
+-.trips h2, .hws-head h2, .faq h2 { font-size: clamp(36px, 5vw, 74px); }
++.trips h2, .hws-head h2, .faq h2 { font-size: clamp(36px, 5.35cqw, 74px); }
+ @media (min-width: 1024px) { .faq .sec-head h2.faq-seg-title { max-width: 9em; text-wrap: balance; } }
+ 
+ /* ---------- trip explorer (trips) ---------- */
+@@ -171,7 +174,7 @@
+ }
+ .trips-head { margin-bottom: 40px; }
+ .trips-head .label { margin-bottom: 12px; }
+-.sec-head.trips-head h2 { font-size: clamp(30px, 3.6vw, 43px); max-width: 11em; }
++.sec-head.trips-head h2 { font-size: clamp(30px, 3.92cqw, 43px); max-width: 11em; }
+ .trips-head .intro { color: var(--muted); margin-top: 0; font-size: 16px; max-width: 680px; }
+ 
+ .trips .grid {
+@@ -201,8 +204,8 @@
+ .trips .card-text { padding: 16px 2px 0; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+ .trips .card-head { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+ .trips .card h3 {
+-  font-family: var(--f); font-weight: 400; font-size: 21px; line-height: 1.3;
+-  letter-spacing: -0.005em; margin: 0; color: var(--ink);
++  font-family: var(--font-heading); font-weight: 400; font-size: 21px; line-height: calc(1.3 * var(--lh-factor, 1));
++  letter-spacing: calc(-0.005em + var(--ls-add, 0em)); margin: 0; color: var(--ink);
+ }
+ .trips .card-head > p { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0; }
+ .card-foot {
+@@ -211,7 +214,7 @@
+ }
+ .card-price {
+   display: flex; flex-direction: column; gap: 2px; color: var(--ink);
+-  font-family: var(--f); font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums;
++  font-family: var(--font-heading); font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums;
+ }
+ .card-price small { font-family: var(--f2); font-size: 11px; font-weight: 500; color: var(--muted); }
+ .trip-transfer-note { color: rgb(244 234 219 / 0.8); font-size: 13px; margin: 2px 0 14px; }
+@@ -220,8 +223,8 @@
+ 
+ /* ---------- trips index: price column ---------- */
+ .trip-row .trip-price {
+-  font-family: var(--f);
+-  font-size: clamp(20px, 2vw, 30px);
++  font-family: var(--font-heading);
++  font-size: clamp(20px, 2.14cqw, 30px);
+   color: var(--lagoon);
+   white-space: nowrap;
+   font-variant-numeric: tabular-nums;
+@@ -229,7 +232,7 @@
+ 
+ /* ---------- stats, about, CTA ---------- */
+ .stats { background: var(--ink); color: var(--white); }
+-.stats .num { font-family: var(--f); font-size: clamp(34px, 4.4vw, 68px); }
++.stats .num { font-family: var(--font-heading); font-size: clamp(34px, 4.72cqw, 68px); line-height: calc(1 * var(--lh-factor, 1)); letter-spacing: calc(-0.04em + var(--ls-add, 0em)); }
+ .stats p { color: rgb(255 253 247 / 0.7); max-width: 18ch; }
+ 
+ .about .photo { overflow: hidden; }
+@@ -238,7 +241,7 @@
+ .about .photo img { width: 100%; height: 100%; object-fit: cover; }
+ 
+ .cta-sec { background: var(--lagoon); color: var(--white); }
+-.cta-sec h2 { font-size: clamp(38px, 5.4vw, 80px); }
++.cta-sec h2 { font-size: clamp(38px, 5.79cqw, 80px); }
+ 
+ /* ---------- footer ---------- */
+ .ft { background: var(--ink); color: var(--cream); }
+@@ -294,8 +297,8 @@
+ .how2-copy h2 {
+   margin: 0;
+   color: var(--white);
+-  font-size: clamp(30px, 3.4vw, 44px);
+-  line-height: 1.08;
++  font-size: clamp(30px, 3.67cqw, 44px);
++  line-height: calc(1.08 * var(--lh-factor, 1));
+   max-width: 24ch;
+ }
+ .how2-sub {
+@@ -588,14 +591,14 @@
+ .route-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--border); }
+ .route-step { position: relative; display: flex; gap: 14px; padding: 22px 22px 22px 0; border-bottom: 1px solid var(--border); }
+ .route-step + .route-step { border-left: 1px dashed rgb(16 42 44 / 0.22); padding-left: 22px; }
+-.route-badge { font-family: var(--f); color: var(--lagoon); font-size: 22px; line-height: 1; }
++.route-badge { font-family: var(--font-heading); color: var(--lagoon); font-size: 22px; line-height: 1; }
+ .route-step h3 { margin: 0 0 6px; font-size: clamp(18px, 1.7vw, 24px); }
+ .route-step p { margin: 0; font-size: 14px; color: var(--muted); }
+ 
+ /* ---------- trips index + detail prices ---------- */
+ .trip-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+ .trip-row:has(.trip-thumb) { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+-.trip-price-line { margin: 0 0 14px; font-family: var(--f); font-size: clamp(30px, 3.4vw, 52px); line-height: 1; color: var(--lagoon); }
++.trip-price-line { margin: 0 0 14px; font-family: var(--font-heading); font-size: clamp(30px, 3.64cqw, 52px); line-height: calc(1 * var(--lh-factor, 1)); color: var(--lagoon); }
+ 
+ @media (max-width: 899px) {
+   .trip-row, .trip-row:has(.trip-thumb) { grid-template-columns: auto minmax(0, 1fr) auto; }

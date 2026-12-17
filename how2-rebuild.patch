@@ -1,0 +1,556 @@
+diff -ruN original/src/components/HowWorkSection.astro modified/src/components/HowWorkSection.astro
+--- original/src/components/HowWorkSection.astro	2026-12-12 08:11:38.615644700 +0200
++++ modified/src/components/HowWorkSection.astro	2026-12-14 12:45:21.062542500 +0200
+@@ -1,18 +1,21 @@
+ ---
+ import { getSite } from "../data/site";
+ import SplitWords from "./SplitWords.astro";
+-import { DE_COPY, HOW_HEADLINE_DE, CHAT_DE } from "../i18n";
+-import { waLink, SHOW_SECTION_PHOTO, REPLY_TIME_TEXT } from "../config";
++import { DE_COPY, HOW_HEADLINE_DE } from "../i18n";
++import { waLink } from "../config";
+ 
+ /*
+- * Home "How it works": booking via WhatsApp. Left column: headline, one
+- * WhatsApp CTA, reassurance items, vertical timeline. Right column: an
+- * example WhatsApp conversation built in HTML/CSS (illustration, aria-hidden).
+- * Mobile order: headline, CTA, reassurance, chat, timeline (grid areas).
++ * Home "How it works": booking via WhatsApp. Left column: eyebrow, headline,
++ * subtitle, WhatsApp + plan-form buttons, and the three booking steps pinned
++ * to the bottom. Right column: a CSS phone with an example WhatsApp
++ * conversation (illustration, aria-hidden; the sr summary after it carries
++ * the same content for assistive tech).
+  */
+ const { copy } = getSite();
+ const headline = `${copy.howTitleA} ${copy.howTitleB}`.trim();
+ const steps = [1, 2, 3].map((n) => ({
++  t: copy[`step${n}Title`] ?? "",
++  deT: DE_COPY[`step${n}Title`],
+   d: copy[`step${n}Desc`] ?? "",
+   deD: DE_COPY[`step${n}Desc`],
+ }));
+@@ -27,97 +30,105 @@
+   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+ const iconCar =
+   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1"/><path d="M5 16l1.4-5.2A2 2 0 0 1 8.3 9.3h7.4a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/><path d="M5.5 12.5h13"/></svg>';
+-const iconTag =
+-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.59 13.41 12 22 2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.4" fill="currentColor" stroke="none"/></svg>';
+-const iconGlobe =
+-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+ const stepIcons = [iconWA, iconCheck, iconCar];
+ const ticks =
+   '<svg class="ticks" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6.5 4 9.5 11 2.5"/><path d="M7 6.5l3 3L17 2.5"/></svg>';
+-const logoMark =
+-  '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="15" r="7" fill="currentColor"/><path d="M6 30c6 0 6 4 12 4s6-4 12-4 6 4 12 4" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M6 39c6 0 6 4 12 4s6-4 12-4 6 4 12 4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
++const iconPlan =
++  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
++const iconBack =
++  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+ ---
+ 
+ <section class="travel-how" id="how-we-work" aria-label={copy.ariaHowWeWork} data-theme="dark">
+   <div class="wrap how2-container">
+-   <div class="how2-top">
+-    <div class="how2-copy">
+-      <h2><SplitWords text={headline} /><span class="sr" data-de={HOW_HEADLINE_DE}>{headline}</span></h2>
+-      <p class="how2-sub"><SplitWords text={copy.howSub} /><span class="sr" data-de={DE_COPY.howSub}>{copy.howSub.trim()}</span></p>
+-      <p class="how2-cta">
+-        <a
+-          class="btn how2-wa-btn"
+-          href={waHref}
+-          target="_blank"
+-          rel="noopener"
+-          {...waAttrs}
+-        >
+-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp" /></svg>
+-          <span data-de={DE_COPY.howCtaLabel}>{copy.howCtaLabel}</span>
+-        </a>
+-      </p>
+-      <p class="how2-form-link">
+-        <a href="#estimate-form" data-open-estimate><span data-de="Lieber ein Formular? Trip planen">Prefer a form? Plan a trip</span></a>
+-      </p>
+-      <ul class="how2-reassure">
+-        <li>
+-          <span class="how2-reassure-icon" aria-hidden="true"><Fragment set:html={iconCar} /></span>
+-          <span data-de="Transfer inklusive">Transfer included</span>
+-        </li>
+-        <li>
+-          <span class="how2-reassure-icon" aria-hidden="true"><Fragment set:html={iconTag} /></span>
+-          <span data-de="Preise in EUR pro Person">Prices in EUR per person</span>
+-        </li>
+-        <li>
+-          <span class="how2-reassure-icon" aria-hidden="true"><Fragment set:html={iconGlobe} /></span>
+-          <span data-de="Antwort auf EN und DE">EN and DE replies</span>
+-        </li>
+-      </ul>
+-      {REPLY_TIME_TEXT && <p class="how2-reply">{REPLY_TIME_TEXT}</p>}
+-    </div>
+-
+-    <div class="how2-chatwrap">
+-      <p class="chat-tag" data-de={CHAT_DE.tag}>Example conversation</p>
+-      <div class="chat-panel" aria-hidden="true">
+-        <div class="chat-head">
+-          <span class="chat-avatar" aria-hidden="true"><Fragment set:html={logoMark} /></span>
+-          <span class="chat-who"><b>Dream Trips Hurghada</b><small>WhatsApp</small></span>
++    <div class="how2-top">
++      <div class="how2-copy">
++        <p class="how2-label" data-de="So funktioniert’s">How it works</p>
++        <h2><SplitWords text={headline} /><span class="sr" data-de={HOW_HEADLINE_DE}>{headline}</span></h2>
++        <p class="how2-sub"><SplitWords text={copy.howSub} /><span class="sr" data-de={DE_COPY.howSub}>{copy.howSub.trim()}</span></p>
++        <div class="how2-cta">
++          <a
++            class="btn how2-wa-btn"
++            href={waHref}
++            target="_blank"
++            rel="noopener"
++            {...waAttrs}
++          >
++            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-whatsapp" /></svg>
++            <span data-de={DE_COPY.howCtaLabel}>{copy.howCtaLabel}</span>
++          </a>
++          <a class="btn how2-plan-btn" href="#estimate-form" data-open-estimate>
++            <Fragment set:html={iconPlan} />
++            <span data-de="Trip planen">Plan a trip</span>
++          </a>
+         </div>
+-        <div class="chat-body">
+-          <div class="bubble guest">
+-            <p data-de={CHAT_DE.guest1}>Hi! We would like Orange Bay Island on Friday. 2 people, we are staying at the Sunrise Resort.</p>
+-            <p class="bubble-meta"><time>10:02</time><span class="ticks-wrap" set:html={ticks} /></p>
+-          </div>
+-          <div class="bubble team">
+-            <p data-de={CHAT_DE.team}>Hello Lena! Orange Bay Island for 2 people on Friday is €25 per person. We would pick you up at the Sunrise Resort at 8:30 AM. Shall I reserve it for you?</p>
+-            <p class="bubble-meta"><time>10:05</time></p>
+-          </div>
+-          <div class="bubble guest">
+-            <p data-de={CHAT_DE.guest2}>Yes please. Thank you!</p>
+-            <p class="bubble-meta"><time>10:07</time><span class="ticks-wrap" set:html={ticks} /></p>
++        <ol class="how2-steps">
++          {steps.map((s, i) => (
++            <li class="how2-step">
++              <span class="how2-step-icon" aria-hidden="true"><Fragment set:html={stepIcons[i]} /></span>
++              <span class="how2-step-text">
++                <b class="how2-step-title" data-de={s.deT}>{s.t}</b>
++                <p class="how2-step-desc" data-de={s.deD}>{s.d}</p>
++              </span>
++            </li>
++          ))}
++        </ol>
++      </div>
++
++      <div class="how2-phonewrap" aria-hidden="true">
++        <div class="how2-phone">
++          <div class="how2-screen">
++            <div class="how2-notch"></div>
++            <div class="how2-chat-head">
++              <span class="how2-back"><Fragment set:html={iconBack} /></span>
++              <span class="how2-avatar"><img src="/assets/icons/favicon.svg" alt="" /></span>
++              <span class="how2-who">
++                <b>Dream Trips Hurghada</b>
++                <small data-de="online">online</small>
++              </span>
++            </div>
++            <div class="how2-chat-body">
++              <div class="chat-msg me">
++                <p data-de="Hallo! Wir möchten am Freitag nach Orange Bay Island, 2 Personen. Wir sind im Sunrise Resort 😊">Hi! We'd like Orange Bay Island on Friday, 2 people. Staying at Sunrise Resort 😊</p>
++                <p class="chat-meta"><time>10:02</time><span class="ticks-wrap" set:html={ticks} /></p>
++              </div>
++              <div class="chat-msg them">
++                <p data-de="Hallo! 👋 Tolle Wahl!">Hello! 👋 Great choice!</p>
++                <p data-de="✅ Orange Bay Island">✅ Orange Bay Island</p>
++                <p data-de="📅 Freitag">📅 Friday</p>
++                <p data-de="💶 25 € pro Person">💶 €25 per person</p>
++                <p data-de="🕗 Abholung um 8:30 Uhr von Ihrem Hotel">🕗 Pickup 8:30 AM from your hotel</p>
++                <p data-de="Inklusive Hin- und Rücktransfer. Sollen wir bestätigen?">Round-trip transfer included. Shall we confirm?</p>
++                <p class="chat-meta"><time>10:05</time></p>
++              </div>
++            </div>
+           </div>
+         </div>
+       </div>
++      <div class="how2-srwrap"><p class="sr" data-de="Beispielgespräch: Ein Gast fragt nach Orange Bay Island am Freitag für 2 Personen im Sunrise Resort; Dream Trips Hurghada bestätigt 25 € pro Person mit Abholung um 8:30 Uhr am Hotel und inklusive Hin- und Rücktransfer und bittet um Bestätigung.">Example conversation: a guest asks about Orange Bay Island for Friday for 2 people staying at Sunrise Resort; Dream Trips Hurghada confirms €25 per person with 8:30 AM hotel pickup and round-trip transfer included, and asks to confirm.</p></div>
+     </div>
+-   </div>
+-
+-    <ol class="steps2">
+-      {steps.map((s, i) => (
+-        <li class="step2">
+-          <span class="step2-icon" aria-hidden="true"><Fragment set:html={stepIcons[i]} /></span>
+-          <p data-de={s.deD}>{s.d}</p>
+-        </li>
+-      ))}
+-    </ol>
+-
+-    {SHOW_SECTION_PHOTO && (
+-      <figure class="how2-photo">
+-        <picture>
+-          <source srcset="/assets/images/travel/trip-boat.avif" type="image/avif" />
+-          <source srcset="/assets/images/travel/trip-boat.webp" type="image/webp" />
+-          <img src="/assets/images/travel/trip-boat.webp" alt="Speed boat on the Red Sea" data-de-alt="Speedboot auf dem Roten Meer" width="1100" height="688" loading="lazy" decoding="async" />
+-        </picture>
+-      </figure>
+-    )}
+   </div>
+ </section>
++
++<script>
++  (() => {
++    const sec = document.getElementById("how-we-work");
++    if (!sec) return;
++    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
++      sec.classList.add("is-inview");
++      return;
++    }
++    const io = new IntersectionObserver(
++      (entries) => {
++        for (const entry of entries) {
++          if (entry.isIntersecting) {
++            sec.classList.add("is-inview");
++            io.unobserve(sec);
++          }
++        }
++      },
++      { threshold: 0.25 }
++    );
++    io.observe(sec);
++  })();
++</script>
+diff -ruN original/src/styles/travel.css modified/src/styles/travel.css
+--- original/src/styles/travel.css	2026-12-14 09:16:03.198967700 +0200
++++ modified/src/styles/travel.css	2026-12-14 12:45:21.062542500 +0200
+@@ -217,11 +217,19 @@
+ .how2-container { max-width: 1220px; }
+ .how2-top {
+   display: grid;
+-  grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+-  gap: clamp(32px, 5vw, 80px);
+-  align-items: center;
++  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 420px);
++  gap: clamp(48px, 6vw, 96px);
++  align-items: stretch;
++}
++.how2-copy { display: flex; flex-direction: column; }
++.how2-label {
++  color: var(--sun);
++  font-size: 12.5px;
++  font-weight: 600;
++  letter-spacing: 0.18em;
++  text-transform: uppercase;
++  margin: 0 0 14px;
+ }
+-.how2-chatwrap { display: flex; flex-direction: column; gap: 14px; }
+ .how2-copy h2 {
+   margin: 0;
+   color: var(--white);
+@@ -237,128 +245,217 @@
+   color: rgb(255 253 247 / 0.72);
+   max-width: 48ch;
+ }
+-.how2-cta { margin: 26px 0 0; }
+-/* the section's one primary action: WhatsApp green, larger than header CTAs */
++.how2-cta {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 12px;
++  margin-top: 26px;
++}
++/* primary action: lagoon, larger than header CTAs */
+ .how2-cta .how2-wa-btn {
+   min-height: 54px;
+   padding: 0 16px;
+   padding-inline: 16px;
+   gap: 16px;
+-  background: #128c7e;
++  background: var(--lagoon);
+   color: var(--white);
+-  transition: background 0.2s ease;
++  transition: filter 0.2s ease;
+ }
+-.how2-cta .how2-wa-btn:hover { background: #0f7a6e; }
++.how2-cta .how2-wa-btn:hover { filter: brightness(0.9); }
+ .how2-cta .how2-wa-btn:focus-visible {
+   outline: 2px solid var(--white);
+   outline-offset: 3px;
+ }
+ .how2-cta .how2-wa-btn svg { width: 22px; height: 22px; flex: none; }
+-.how2-form-link { margin: 14px 0 0; }
+-.how2-form-link a {
+-  color: rgb(237 237 237 / 0.85);
+-  font-size: 15px;
+-  text-decoration: underline;
+-  text-underline-offset: 3px;
+-}
+-.how2-form-link a:hover { color: var(--white); }
+-.how2-reassure {
+-  list-style: none; margin: 28px 0 0; padding: 0;
+-  display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px;
+-}
+-.how2-reassure li {
+-  display: flex; align-items: center; gap: 7px;
+-  border: 1px solid rgb(255 253 247 / 0.28);
+-  border-radius: 999px;
+-  padding: 8px 14px;
+-  background: rgb(255 253 247 / 0.05);
+-  font-size: 13px; line-height: 1.35; color: rgb(237 237 237 / 0.92);
+-  white-space: nowrap;
++/* secondary action: quiet dark button opening the trip form */
++.how2-plan-btn {
++  min-height: 54px;
++  padding: 0 16px;
++  padding-inline: 16px;
++  gap: 16px;
++  background: #1f4a4d;
++  border: 0;
++  color: var(--white);
++  transition: filter 0.2s ease;
+ }
+-.how2-reassure-icon {
++.how2-plan-btn:hover { filter: brightness(1.18); }
++.how2-plan-btn:focus-visible {
++  outline: 2px solid var(--white);
++  outline-offset: 3px;
++}
++.how2-plan-btn svg { width: 19px; height: 19px; flex: none; }
++/* booking steps, pinned to the bottom of the left column */
++.how2-steps {
++  --how2-step-gap: clamp(40px, 6vh, 72px);
++  list-style: none;
++  margin: auto 0 0;
++  padding: var(--how2-step-gap) 0 0;
++  position: relative;
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 24px;
++}
++.how2-steps::before {
++  content: "";
++  position: absolute;
++  top: calc(var(--how2-step-gap) + 13.5px);
++  left: calc((100% - 48px) / 6);
++  right: calc((100% - 48px) / 6);
++  height: 1px;
++  background: rgb(255 253 247 / 0.28);
++}
++.how2-step {
++  display: flex; flex-direction: column; align-items: center;
++  text-align: center; position: relative;
++}
++.how2-step-icon {
+   display: inline-flex; flex: none;
+-  color: var(--sun);
++  background: var(--ink);
++  padding: 0 8px;
++  position: relative; z-index: 1;
++  color: #0e7c7b;
++}
++.how2-step-icon svg { width: 28px; height: 28px; display: block; }
++.how2-step-title {
++  display: block;
++  margin-top: 14px;
++  color: var(--white);
++  font-size: 16px; font-weight: 600; line-height: 1.35;
+ }
+-.how2-reassure-icon svg { width: 18px; height: 18px; }
+-.how2-reply { margin: 16px 0 0; font-size: 15px; color: rgb(237 237 237 / 0.8); }
+-.how2-photo {
+-  margin: 30px 0 0;
+-  border-radius: calc(var(--radius) * 3);
++.how2-step-desc {
++  margin: 6px 0 0;
++  font-size: 14px; line-height: 1.5;
++  color: rgb(255 253 247 / 0.65);
++  max-width: 30ch;
++}
++/* sr summary wrapper: display:contents keeps it out of the grid; the div
++   also scopes the i18n .sr handling (it pairs .sr with the parent's .sw) */
++.how2-srwrap { display: contents; }
++/* phone with example conversation (cropped at the wrapper bottom) */
++.how2-phonewrap {
++  position: relative;
+   overflow: hidden;
+-  aspect-ratio: 16 / 9;
+-  background: rgb(255 253 247 / 0.06);
++  width: 100%;
++  max-width: 420px;
++  justify-self: center;
++  aspect-ratio: 390 / 620;
++}
++.how2-phone {
++  position: absolute;
++  top: 0; left: 0;
++  width: 100%;
++  aspect-ratio: 390 / 800;
++  background: #0b1415;
++  border-radius: 48px;
++  padding: 10px;
++  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35), inset 0 0 0 2px rgb(255 255 255 / 0.06);
+ }
+-.how2-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+-.chat-tag { margin: 0; font-size: 13.5px; color: rgb(237 237 237 / 0.85); }
+-.chat-panel {
++.how2-screen {
++  position: relative;
++  height: 100%;
++  border-radius: 38px;
++  overflow: hidden;
++  background: #143a3d;
+   display: flex; flex-direction: column;
+-  background: rgb(255 253 247 / 0.05);
+-  border: 1px solid rgb(255 253 247 / 0.14);
+-  border-radius: calc(var(--radius) * 3);
+-  padding: 18px;
+ }
+-.chat-head {
+-  display: flex; align-items: center; gap: 12px;
+-  padding-bottom: 14px; margin-bottom: 16px;
+-  border-bottom: 1px solid rgb(255 253 247 / 0.12);
++.how2-notch {
++  position: absolute;
++  top: 10px; left: 50%;
++  transform: translateX(-50%);
++  width: 96px; height: 26px;
++  border-radius: 999px;
++  background: #05090a;
++  z-index: 3;
+ }
+-.chat-avatar {
+-  width: 38px; height: 38px; flex: none; border-radius: 50%;
+-  background: var(--accent); color: var(--white);
+-  display: grid; place-items: center;
+-}
+-.chat-avatar svg { width: 22px; height: 22px; }
+-.chat-who { display: flex; flex-direction: column; line-height: 1.25; }
+-.chat-who b { color: var(--white); font-size: 15px; }
+-.chat-who small { color: rgb(237 237 237 / 0.65); font-size: 12px; }
+-.chat-body { display: flex; flex-direction: column; gap: 14px; }
+-.bubble { position: relative; width: fit-content; max-width: 80%; padding: 10px 12px; border-radius: 14px; }
+-.bubble p { margin: 0; font-size: 15px; line-height: 1.45; }
+-.bubble::after {
+-  content: ""; position: absolute; bottom: 0;
+-  width: 14px; height: 14px; background: inherit;
+-}
+-.bubble.guest { align-self: flex-end; background: var(--accent); color: var(--white); border-bottom-right-radius: 4px; }
+-.bubble.guest::after { right: -5px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+-.bubble.team { align-self: flex-start; background: #22464b; color: var(--cream); border-bottom-left-radius: 4px; }
+-.bubble.team::after { left: -5px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+-.bubble-meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 6px; font-size: 11px; opacity: 0.75; }
+-.ticks-wrap { display: inline-flex; color: #53bdeb; }
+-.ticks-wrap .ticks { width: 18px; height: 12px; }
+-.steps2 {
+-  list-style: none; margin: clamp(36px, 4vw, 56px) 0 0; padding: 0;
+-  position: relative;
+-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px;
++.how2-notch::after {
++  content: "";
++  position: absolute;
++  right: 12px; top: 50%;
++  transform: translateY(-50%);
++  width: 6px; height: 6px;
++  border-radius: 50%;
++  background: #1d2f33;
+ }
+-.steps2::before {
+-  content: ""; position: absolute; top: 22px; left: 16.666%; right: 16.666%;
+-  height: 1px; background: rgb(255 253 247 / 0.35);
+-}
+-.step2 { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; position: relative; }
+-.step2-icon {
+-  width: 44px; height: 44px; flex: none; border-radius: 50%;
+-  border: 1px solid rgb(255 253 247 / 0.35);
+-  background: var(--ink); color: var(--sun);
+-  display: grid; place-items: center; position: relative; z-index: 1;
++.how2-chat-head {
++  flex: none;
++  display: flex; align-items: center; gap: 12px;
++  background: #1b4447;
++  padding: 44px 16px 12px;
+ }
+-.step2-icon svg { width: 20px; height: 20px; }
+-.step2 p {
+-  margin: 0;
+-  font-size: 16.5px; line-height: 1.5;
+-  color: rgb(237 237 237 / 0.92); max-width: 28ch;
+-  text-align: center; text-wrap: balance;
++.how2-back { display: inline-flex; flex: none; color: rgb(255 255 255 / 0.7); }
++.how2-back svg { width: 20px; height: 20px; }
++.how2-avatar {
++  width: 40px; height: 40px; flex: none;
++  border-radius: 50%;
++  overflow: hidden;
++  background: #102a2c;
+ }
+-@media (max-width: 900px) {
++.how2-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
++.how2-who { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
++.how2-who b { color: #fff; font-size: 15px; font-weight: 600; }
++.how2-who small { color: rgb(255 255 255 / 0.6); font-size: 12px; }
++.how2-chat-body {
++  display: flex; flex-direction: column; gap: 10px;
++  padding: 18px 14px 20px;
++}
++.chat-msg { opacity: 0; transform: translateY(10px); }
++.travel-how.is-inview .chat-msg {
++  opacity: 1;
++  transform: none;
++  transition: opacity 0.45s ease, transform 0.45s ease;
++}
++.travel-how.is-inview .chat-msg.me { transition-delay: 0.1s; }
++.travel-how.is-inview .chat-msg.them { transition-delay: 0.45s; }
++.chat-msg.me {
++  align-self: flex-end;
++  max-width: 82%;
++  background: var(--lagoon);
++  color: #fff;
++  border-radius: 16px 16px 4px 16px;
++  padding: 10px 12px;
++  font-size: 14px;
++  line-height: 1.45;
++}
++.chat-msg.them {
++  align-self: flex-start;
++  max-width: 85%;
++  background: #1f4a4d;
++  color: #ededed;
++  border-radius: 16px 16px 16px 4px;
++  padding: 10px 12px;
++  font-size: 14px;
++  line-height: 1.5;
++}
++.chat-msg p { margin: 0; }
++.chat-msg .chat-meta {
++  display: flex; justify-content: flex-end; align-items: center; gap: 6px;
++  margin-top: 6px;
++  font-size: 11px;
++  line-height: 1.3;
++  color: rgb(255 255 255 / 0.7);
++  text-align: right;
++}
++.ticks-wrap { display: inline-flex; color: #53bdeb; }
++.ticks-wrap .ticks { width: 18px; height: 12px; }
++@media (max-width: 1099px) {
+   .how2-top { grid-template-columns: minmax(0, 1fr); }
++  .how2-phonewrap { max-width: 400px; margin-inline: auto; }
+ }
+ @media (max-width: 767px) {
+-  .steps2 { display: flex; flex-direction: column; gap: 22px; }
+-  .steps2::before {
+-    left: 21.5px; right: auto; top: 12px; bottom: 12px;
++  .how2-phonewrap { width: min(320px, 100%); }
++  .how2-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
++  .how2-steps::before {
++    left: 21.5px; right: auto;
++    top: calc(var(--how2-step-gap) + 14px);
++    bottom: 14px;
+     width: 1px; height: auto;
+   }
+-  .step2 { flex-direction: row; align-items: flex-start; gap: 16px; text-align: left; }
+-  .step2 p { padding-top: 9px; text-align: left; }
++  .how2-step { flex-direction: row; align-items: flex-start; gap: 16px; text-align: left; }
++  .how2-step-title { margin-top: 1px; }
++  .how2-step-desc { max-width: none; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .chat-msg { opacity: 1; transform: none; transition: none; }
+ }
+ 
+ /* ---------- route line ---------- */

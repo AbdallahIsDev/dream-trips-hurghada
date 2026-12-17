@@ -1,0 +1,14 @@
+---
+/*
+ * EN | DE language toggle (header + mobile menu). Behaviour lives in the
+ * i18n script in BaseLayout: buttons carry data-lang-btn, the script marks
+ * the active one (aria-pressed), persists the choice and swaps all
+ * data-de strings. Initial language is resolved in <head> (resolveLang());
+ * the runtime syncs aria-pressed/active on load. Static fallback is EN.
+ */
+---
+<span class="lang-toggle" role="group" aria-label="Language / Sprache">
+  <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+  <span class="lang-sep" aria-hidden="true">|</span>
+  <button type="button" data-lang-btn="de" aria-pressed="false">DE</button>
+</span>

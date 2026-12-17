@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "radius": {
+    "base": "2px",
+    "box": 1,
+    "image": 1,
+    "section": 1,
+    "arrowSquare": 1,
+    "noJs": 1,
+    "apiCard": 1,
+    "reviewCard": 1,
+    "reviewControl": 1,
+    "faqCard": 3,
+    "ctaImage": 3,
+    "email": {
+      "card": 2.5,
+      "headerBand": "2.5 2.5 0 0",
+      "innerCard": 2,
+      "button": 2,
+      "note": 1.5,
+      "mobileCard": 0
+    }
+  },
+  "border": {
+    "hairline": "1px",
+    "control": "1.5px",
+    "focusRing": "2px",
+    "email": "1px"
+  },
+  "color": {
+    "white": "#FFFDF7",
+    "ink": "#082E32",
+    "cream": "#EDEDED",
+    "accent": "#0E7C7B",
+    "muted": "#7A8A87"
+  },
+  "font": {
+    "display": "Marcellus",
+    "body": "Inter",
+    "emailFallback": "Arial, Helvetica, sans-serif"
+  },
+  "size": {
+    "buttonHeight": "48px",
+    "headerButtonHeight": "44px",
+    "modalClose": "32px",
+    "fieldHeight": "52px"
+  },
+  "space": {
+    "pad": "24px",
+    "gap": "16px"
+  }
+}

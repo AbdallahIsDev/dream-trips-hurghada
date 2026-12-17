@@ -1,0 +1,1724 @@
+/*
+ * Ported chrome CSS, distilled from assets/css/styles.css by hand — no new
+ * colours, shadows or radii; every value below is the old stylesheet's own
+ * (design tokens on :root, the 4px --box-radius package, existing rgb()
+ * tints). Sections ported for Task 2 (line refs are assets/css/styles.css):
+ *
+ *   :root tokens + clip fallback        19-41 (live values: --cream #ededed,
+ *                                          --muted #7a8a87, not tokens.generated)
+ *   base html/body/a/img + :focus       43-70, 244-247
+ *   .wrap                               249-252
+ *   buttons (.btn, .btn i, .btn.phone,
+ *     .btn.ghost, .btn.dark, data-icon) 302-415
+ *   header bar (.bar/.logo/.links/.right) 417-522 lines, header fixed 425-443
+ *   footer (.ft*, .ft-social, .ft-trust) 1364-1504, 2040-2075, 3947-3973
+ *   mobile menu (.menu*, .mk/.mi)       2077-2370, 3915-3945
+ *   header intro animation              2372-2392
+ *   Inter footer text + selection/tab   4784-4916 (chrome selectors only)
+ *   one-base-radius rule (subset)       5016-5106 (chrome selectors only)
+ *   bx button system, full (see below)  4531-4745, 5092-5101, 5134-5136
+ *   masthead / .page / lenis styles     264-274, 417-423, 4762-4782 (Task 3)
+ *   footer sticky reveal + .fw/.fl     3975-3978, 4035-4052 (Task 4)
+ *   back-to-top (.tot/.ring)           4065-4197 (final-review fix wave)
+ *
+ * bx DECISION (Task 2, completed Task 3): the old page's <html class="bx">
+ * button system wraps the label in .bx-l at runtime and rolls it on hover.
+ * Task 2 ported only the RESTING bar/menu context (static .bx-p, plain .bl
+ * label, an added `color: var(--white)`). Task 3 ports the FULL system (old lines
+ * 4531-4745 + the 5095-5101 override + the bx-on gate) and the button
+ * components emit the roll markup statically — .bx-l[data-label] inside .bl,
+ * a twin svg.bx-2 in the arrow square / phone icon wrap — which is the DOM
+ * the old bx script produced, minus its after-paint flash. The .cta-sec
+ * inversion rules ride along inert until the CTA section task. See the bx
+ * section comment below for the flood-gradient cascade note.
+ *
+ * Fonts come from tokens.css (@font-face Geist/Inter, body stacks there);
+ * --f/--f2 below are the old stylesheet's variable names for the same stacks.
+ */
+
+/* --- :root tokens (live styles.css values) ---------------------------------- */
+:root {
+  --white: #fffdf7;
+  --bone: #fbf7ee;
+  --ink: #082e32;
+  --ink2: #27464a;
+  --cream: #ededed;
+  --accent: #0e7c7b;
+  --lagoon: #0e7c7b;
+  --sun: #e8a23b;
+  --coral: #d9552f;
+  --clip: hidden; /* @supports below upgrades this to clip */
+  --muted: #7a8a87;
+  --pad: clamp(20px, 4vw, 48px);
+  --gap: clamp(72px, 10vw, 140px);
+  --sec-pad: var(--gap); /* old line 29; used by the dark before/after tone (later task) */
+  --radius-image: calc(var(--radius) * 3); /* tokens.generated.css; home.css radius rules */
+  --radius-arrow: calc(var(--radius) * 1); /* tokens.generated.css; html.bx .bx-p i */
+  --radius-faq-card: calc(var(--radius) * 3); /* tokens.generated.css; .fi exception */
+  --radius-cta-image: calc(var(--radius) * 3); /* tokens.generated.css; .cta-img exception */
+  --space-pad: 24px; /* tokens.generated.css; mobile .steps gap */
+
+  /* scrollbar thumbs: page floating thumb + inner scrollers.
+     --sb-accent aliases --accent, the primary-button/highlight color */
+  --sb-thumb-width: 6px; /* permanent width, never changes on hover */
+  --sb-gap: 4px; /* space between thumb and the container edge */
+  --sb-idle-opacity: 20%;
+  --sb-accent: var(--accent);
+  --sb-thumb: color-mix(in srgb, var(--sb-accent) var(--sb-idle-opacity), transparent);
+  --sb-thumb-hover: var(--sb-accent); /* 100% opacity */
+
+  --fs: clamp(14px, 0.48cqw + 9.3px, 18px);
+  --f: "Marcellus", "Times New Roman", Georgia, serif;
+  --f2: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Serif display candidates (@font-face in tokens.css); --font-heading is
+     the ACTIVE heading family — the font debug panel switches it at
+     runtime and persists the choice in localStorage. */
+  --font-sentient: "Sentient", Georgia, serif;
+  --font-gambetta: "Gambetta", Georgia, serif;
+  --font-gambarino: "Gambarino", Georgia, serif;
+  --font-rowan: "Rowan", Georgia, serif;
+  --font-zodiak: "Zodiak", Georgia, serif;
+  --font-heading: var(--font-sentient);
+  /* Font debug panel multipliers (defaults = unchanged); heading rules
+     compute line-height: calc(base * var(--lh-factor)) and
+     letter-spacing: calc(base + var(--ls-add)). */
+  --lh-factor: 1;
+  --ls-add: 0em;
+  /* Main container cap: .wrap (and the header .bar) stop growing at
+     1920px and center; section backgrounds stay full-bleed. */
+  --container-max: 1920px;
+  --radius: 4px;
+  --box-radius: calc(var(--radius) * 1);
+  /* keyboard focus tint tokens (old lines 4808-4818); --legal-shift is set by
+     the back-to-top script in BaseLayout and defaults to no shift */
+  --sel-bg: var(--accent);
+  --sel-fg: var(--white);
+  --tab: var(--accent);
+  --tab-bg: rgb(14 124 123 / 0.12);
+  --legal-shift: 0px;
+}
+
+@supports (overflow: clip) {
+  :root {
+    --clip: clip;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  /* no native page scrollbar (custom floating thumb instead, below);
+     with the scrollbar gone there is no gutter, so the modal scroll
+     lock cannot shift the layout */
+  scrollbar-width: none;
+}
+
+body {
+  font-size: var(--fs);
+  font-family: var(--f);
+  font-weight: 450;
+  color: var(--ink2);
+  background: var(--bone);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- SCROLLBARS ------------------------------------------------------------
+   Page: no native scrollbar at all (html { scrollbar-width: none } above
+   for Firefox, the html::-webkit-scrollbar rule below for Blink/WebKit —
+   one mechanism per browser). A small JS-driven floating thumb
+   (.site-thumb, BaseLayout script) replaces it: only the thumb floats
+   over the content, no track, no gutter, no arrows.
+   Chromium 121+ ignores ::-webkit-scrollbar* on any element whose
+   computed scrollbar-width/color is not auto (and scrollbar-color is
+   inherited), so the inner scrollers below reset both to auto to keep
+   their WebKit styling, and get the standard properties only inside
+   the Firefox block. */
+
+/* html paints the area outside the page (overscroll) in brand ink */
+html {
+  background: var(--ink);
+}
+
+/* hide the native page scrollbar in Blink/WebKit */
+html::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* inner scroll containers (modal body first): keep their WebKit style */
+.est-body,
+.est-dialog textarea,
+.sel-list,
+.menu {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+.est-body::-webkit-scrollbar,
+.est-dialog textarea::-webkit-scrollbar,
+.sel-list::-webkit-scrollbar,
+.menu::-webkit-scrollbar {
+  width: calc(var(--sb-thumb-width) + 2 * var(--sb-gap));
+  height: calc(var(--sb-thumb-width) + 2 * var(--sb-gap));
+}
+
+.est-body::-webkit-scrollbar-track,
+.est-dialog textarea::-webkit-scrollbar-track,
+.sel-list::-webkit-scrollbar-track,
+.menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.est-body::-webkit-scrollbar-thumb,
+.est-dialog textarea::-webkit-scrollbar-thumb,
+.sel-list::-webkit-scrollbar-thumb,
+.menu::-webkit-scrollbar-thumb {
+  background-color: var(--sb-thumb);
+  border: var(--sb-gap) solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+.est-body::-webkit-scrollbar-thumb:hover,
+.est-dialog textarea::-webkit-scrollbar-thumb:hover,
+.sel-list::-webkit-scrollbar-thumb:hover,
+.menu::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sb-thumb-hover);
+}
+
+.est-body::-webkit-scrollbar-button,
+.est-dialog textarea::-webkit-scrollbar-button,
+.sel-list::-webkit-scrollbar-button,
+.menu::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.est-body::-webkit-scrollbar-corner,
+.est-dialog textarea::-webkit-scrollbar-corner,
+.sel-list::-webkit-scrollbar-corner,
+.menu::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox only: standard properties for the inner scrollers (the page
+   scroller is already hidden by html { scrollbar-width: none }) */
+@supports (-moz-appearance: none) {
+  .est-body,
+  textarea,
+  select,
+  .menu-selector,
+  .menu,
+  .sel-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
+}
+
+/* --- floating page thumb (JS in BaseLayout drives position/fade) ----------
+   Fixed at the right edge, above content (header z-50) but below the
+   modal overlay (scrim z-200). No track element. Hidden on touch
+   devices, where the OS overlay scrollbar behaves normally. */
+.site-thumb {
+  position: fixed;
+  top: 0;
+  right: var(--sb-gap);
+  width: var(--sb-thumb-width);
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--sb-thumb);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  touch-action: none;
+  transition: background-color 0.15s ease;
+}
+
+/* invisible hit area: hovering/dragging near the thumb still grabs it */
+.site-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px 0 -8px;
+}
+
+.site-thumb.is-on {
+  pointer-events: auto;
+}
+
+.site-thumb.is-visible {
+  opacity: 1;
+}
+
+.site-thumb:hover,
+.site-thumb.is-drag {
+  background-color: var(--sb-thumb-hover);
+}
+
+@media (pointer: coarse) {
+  .site-thumb {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-thumb {
+    transition: none;
+  }
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* the wide global container: full width minus --pad on both sides, centered,
+   capped at --container-max (1920px); section backgrounds stay full-bleed.
+   container-type makes .wrap the cqw reference for fluid type inside it, so
+   headings track the capped container and freeze proportionally above
+   1920px. inline-size containment is safe here: .wrap's width is set
+   explicitly (calc + max-width), never derived from its contents. The
+   footer's .ft-in is this same element (.wrap.ft-in), so the wordmark's
+   cqw keeps resolving against it — now the capped width. */
+.wrap {
+  width: calc(100% - 2 * var(--pad));
+  max-width: var(--container-max);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+/* the page column (old lines 264-274): sections stack with --gap, and the
+   bottom strip is ink so the CTA's pulled-down corners reveal footer colour */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding-bottom: var(--gap);
+  background: linear-gradient(to bottom, var(--white) calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)));
+}
+
+/* --- buttons (old lines 310-415) --------------------------------------------- */
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+:where(button, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+  cursor: default;
+}
+
+.btn {
+  --btn-h: 48px;
+  --btn-pad: calc((var(--btn-h) - 36px) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 128px;
+  gap: 16px;
+  height: var(--btn-h);
+  /* inline padding is 16px on every button */
+  padding: 0 16px;
+  padding-inline: 16px;
+  font: 550 18px var(--f2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  /* primary buttons carry the primary (accent) background */
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* primary buttons are centered too (label + arrow square sit together
+   in the middle, never pushed to opposite edges) */
+.btn:not(.ghost):not(.phone):not(.est-next) {
+  justify-content: center;
+}
+
+.btn i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* A button's icon position is client data, not page code. The default is
+   right (today's look); "left" mirrors the box and swaps the padding, and
+   "none" drops the icon entirely. The label always sits in .bl. */
+.btn[data-icon="left"] {
+  flex-direction: row-reverse;
+  padding-inline: 16px;
+}
+
+.btn[data-icon="none"] i {
+  display: none;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn.dark {
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* the CTA band itself is lagoon, so its primary button inverts to ink */
+.cta-sec .btn:not(.ghost):not(.phone) {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* PHONE BUTTON: one component, used in the header, the open menu and the CTA section. */
+.btn.phone {
+  background: transparent;
+  color: var(--white);
+  border-color: rgb(255 255 255 / 0.15);
+  height: var(--btn-h);
+  padding: 0 16px;
+  padding-inline: 16px;
+  gap: 16px;
+  font-weight: 450;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.btn.phone:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* WhatsApp button: icon + label at every width, never shortened to icon-only */
+
+.btn.phone svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* header + menu buttons: 18px text (16px at <=1100px, see the header
+   actions media query below) */
+.bar .btn,
+.menu-foot .btn,
+.menu-acts .btn,
+.btn.phone {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+/* the header's primary button (Plan a trip) is one step shorter than the
+   body buttons: 44px, not 48px */
+.bar .btn {
+  --btn-h: var(--btn-h-header);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--white);
+  border-color: rgb(255 255 255 / 0.15);
+  padding: 0 16px;
+  height: var(--btn-h);
+  transition: background 0.2s;
+  font-weight: 450;
+}
+
+.btn.ghost:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* --- bx button hover system, full port (old lines 4531-4745, 5092-5101) -----
+ * Task 2 shipped only the resting context (static .bx-p, plain .bl label, an
+ * added `color: var(--white)` standing in for the .bx-l copy colour). Task 3 ports the
+ * whole system verbatim and the button components now emit the roll markup the
+ * old bx script built at runtime (.bx-l[data-label] inside .bl, twin svg.bx-2
+ * in the arrow square / phone icon wrap), so the added colour is gone.
+ * Cascade note, exactly as in the old file: the line-5095 override
+ * (`background-image: none` + a real <i> box) comes after the line-4707 flood
+ * gradient and wins over it — the flood never paints; resting accent ground
+ * plus the label/arrow roll on hover is the live behaviour. The .cta-sec
+ * inversion rules ride along inert until the CTA section task. */
+svg.bx-2 {
+  display: none;
+}
+
+html.bx {
+  --bx-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --bx-d: 0.4s;
+}
+
+html.bx .bx-p {
+  --bx-c: var(--ink);
+  --bx-fill: var(--accent);
+}
+
+html.bx .bx-p.dark {
+  --bx-c: var(--white);
+}
+
+html.bx .cta-sec .bx-p {
+  --bx-fill: var(--ink);
+}
+
+/* CTA inversion: scoped to .bar / .menu / .hero (and .cta-sec below) */
+html.bx :is(.bar, .menu, .hero) .bx-p {
+  background-color: var(--accent);
+  --bx-c: var(--white);
+  --bx-fill: var(--white);
+  --bx-hc: var(--ink);
+}
+
+html.bx :is(.bar, .menu, .hero) .bx-p i {
+  color: var(--accent);
+}
+
+html.bx :is(.bar, .menu, .hero) .bx-p i > svg.bx-2 {
+  color: var(--ink);
+}
+
+html.bx .cta-sec .bx-p {
+  background-color: var(--ink);
+  --bx-c: var(--white);
+  --bx-fill: var(--white);
+  --bx-hc: var(--ink);
+}
+
+html.bx .cta-sec .bx-p i {
+  color: var(--ink);
+}
+
+html.bx :is(.bx-s, .bx-ph) {
+  --bx-c: var(--white);
+}
+
+/* the label clip box: 36px band; 3px of side room so overflow clipping never trims a glyph */
+html.bx .bx-l {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 36px;
+  line-height: 36px;
+  white-space: nowrap;
+  padding-inline: 3px;
+  margin-inline: -3px;
+  color: transparent;
+  overflow: var(--clip);
+}
+
+html.bx .bx-l::before,
+html.bx .bx-l::after {
+  --bx-label: attr(data-label);
+  content: var(--bx-label);
+  position: absolute;
+  left: 3px;
+  top: 0;
+  height: 36px;
+  line-height: 36px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: transform var(--bx-d) var(--bx-ease);
+}
+
+@supports (content: attr(data-label) / "") {
+  html.bx .bx-l::before,
+  html.bx .bx-l::after {
+    --bx-label: attr(data-label) / "";
+  }
+}
+
+html.bx .bx-l::before {
+  color: var(--bx-c);
+}
+
+html.bx .bx-l::after {
+  color: var(--bx-hc, var(--white));
+  transform: translateY(36px);
+}
+
+html.bx :is(.bx-p, .bx-s, .bx-ph):is(:hover, :focus-visible) .bx-l::before {
+  transform: translateY(-36px);
+}
+
+html.bx :is(.bx-p, .bx-s, .bx-ph):is(:hover, :focus-visible) .bx-l::after {
+  transform: none;
+}
+
+/* phone icon: same 36px band */
+html.bx .bx-ic {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 36px;
+  overflow: var(--clip);
+}
+
+html.bx .bx-ic > svg {
+  display: block;
+  width: 22px;
+  height: 36px;
+  transition: transform var(--bx-d) var(--bx-ease);
+}
+
+html.bx .bx-ic > svg.bx-2 {
+  position: absolute;
+  inset: 0;
+  transform: translateY(36px);
+}
+
+html.bx .bx-ph:is(:hover, :focus-visible) .bx-ic > svg:not(.bx-2) {
+  transform: translateY(-36px);
+}
+
+html.bx .bx-ph:is(:hover, :focus-visible) .bx-ic > svg.bx-2 {
+  transform: none;
+}
+
+/* arrow: the square (<i>) clips, both arrows are placed inside it */
+html.bx .bx-p i {
+  position: relative;
+  overflow: hidden;
+}
+
+html.bx .bx-p i > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: transform var(--bx-d) var(--bx-ease);
+}
+
+html.bx .bx-p i > svg.bx-2 {
+  display: block;
+  transform: translateY(36px);
+}
+
+html.bx .bx-p:is(:hover, :focus-visible) i > svg:not(.bx-2) {
+  transform: translateY(-36px);
+}
+
+html.bx .bx-p:is(:hover, :focus-visible) i > svg.bx-2 {
+  transform: none;
+}
+
+html.bx .bx-p i {
+  background: transparent;
+}
+
+/* the square's colour as a button background gradient, growing on hover
+   (the flood — overridden by the line-5095 rules below, as in the old file) */
+html.bx .bx-p {
+  background-image: linear-gradient(var(--bx-fill), var(--bx-fill));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-size: 36px 36px;
+  background-position: calc(100% - 1px - var(--btn-pad)) 50%;
+  transition: background-size var(--bx-d) var(--bx-ease), background-position var(--bx-d) var(--bx-ease);
+}
+
+html.bx .bx-p:is(:hover, :focus-visible) {
+  background-size: calc(100% + 2px) calc(100% + 2px);
+  background-position: calc(100% + 1px) 50%;
+}
+
+/* no transitions until the BaseLayout bx-on script has added the class and a
+   frame has painted the buttons in their final state */
+html.bx:not(.bx-on) :is(.bx-p, .bx-s, .bx-ph),
+html.bx:not(.bx-on) :is(.bx-p, .bx-s, .bx-ph) *,
+html.bx:not(.bx-on) .bx-l::before,
+html.bx:not(.bx-on) .bx-l::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.bx :is(.bx-p, .bx-s, .bx-ph),
+  html.bx :is(.bx-p, .bx-s, .bx-ph) *,
+  html.bx .bx-l::before,
+  html.bx .bx-l::after {
+    transition: none !important;
+  }
+}
+
+/* the white square is a real box permanently: same fill, no gradient
+   (old lines 5095-5101; this later rule wins over the flood gradient above) */
+html.bx .bx-p {
+  background-image: none;
+}
+
+html.bx .bx-p i {
+  background: var(--bx-fill);
+}
+
+/* --- lenis smooth scroll (old lines 4762-4782, library styles, required) ----- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* --- masthead + header bar (old lines 417-522) ---------------------------------- */
+/* the ink band: header + menu + hero (+ stats on home); on subpages the
+   BaseLayout masthead slot is empty, so the band covers only the chrome,
+   exactly as build-static.js closes it after the header and menu there */
+.masthead {
+  background: var(--ink);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+header {
+  position: fixed;
+  z-index: 50;
+  top: 12px;
+  /* sits on the page gutter, so the header islands line up with .wrap content */
+  left: var(--pad);
+  right: var(--pad);
+  transition: translate 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.at-ft header {
+  translate: 0 calc(-100% - 24px);
+  pointer-events: none;
+}
+
+/* the header is three islands floating on the hero photo — brand, nav,
+   actions — with the same colour, blur and radius on each */
+.bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 0;
+  /* same cap as .wrap: above 1920px the header islands center within the
+     fixed header instead of stretching edge to edge */
+  max-width: var(--container-max);
+  margin-inline: auto;
+}
+
+.bar > :is(.logo, .links, .right) {
+  background: rgb(16 42 44 / 0.8);
+  backdrop-filter: blur(10px);
+  border-radius: var(--box-radius);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--white);
+}
+
+/* the header island's own breathing room; the menu and footer lockups keep
+   the bare lockup above */
+.bar .logo {
+  gap: 8px;
+  padding: 8px 16px 8px 8px;
+}
+
+.logo svg {
+  width: 44px;
+  height: 44px;
+}
+
+.logo img {
+  width: 44px;
+  height: 44px;
+}
+
+.logo .word {
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: calc(-0.03em + var(--ls-add, 0em));
+  line-height: calc(1 * var(--lh-factor, 1));
+}
+
+/* logo lockup text column: brand over the place line */
+.logo .logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+/* the place line takes exactly the brand word's styles (same size,
+   weight, spacing, colour — mirrored from .logo .word above) */
+.logo .word-sub {
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: calc(-0.03em + var(--ls-add, 0em));
+  line-height: calc(1 * var(--lh-factor, 1));
+  text-transform: none;
+  color: inherit;
+}
+
+.logo .word-sub b {
+  color: var(--accent);
+  /* CSS gap before the dot (the text itself stays "Hurghada.") */
+  margin-inline-start: 0.1em;
+}
+
+/* smaller screens: brand name steps down (both lines together) */
+@media (max-width: 767px) {
+  .logo .word,
+  .logo .word-sub {
+    font-size: 18px;
+  }
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+  padding: 8px 16px;
+  font-size: var(--fs);
+}
+
+.links a {
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 0.88;
+  font-weight: 350;
+  letter-spacing: 0.015em;
+  font-size: 16px;
+}
+
+.links a:hover {
+  opacity: 1;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 8px 8px 8px 16px;
+}
+
+/* --- footer (old lines 1364-1504, 2040-2075, 3947-3973) ---------------------- */
+.ft {
+  background: var(--ink);
+  color: #c9ccd1;
+  font-size: var(--fs);
+  text-align: left;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.ft a {
+  text-decoration: none;
+}
+
+.ft a:hover {
+  color: var(--white);
+}
+
+.ft-in {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, min(6vw, 6vh), 80px);
+  padding-block: clamp(40px, min(7vw, 8vh), 100px) 28px;
+  /* container for the wordmark: .ft-word sizes in cqw so the brand fills
+     this row's width exactly and shrinks with the window, never wrapping */
+  container-type: inline-size;
+}
+
+/* on a big screen the footer takes the whole window */
+@media (min-width: 1025px) {
+  .ft-in {
+    min-height: 100vh;
+    justify-content: space-between;
+  }
+}
+
+.ft-top {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.ft-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 34ch;
+}
+
+.ft .logo {
+  color: var(--white);
+}
+
+.ft-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ft-col h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.ft-col ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* contact row icons: iconSvg() glyphs carry a viewBox only (no width/height),
+   so without an explicit size they fill the column width. The [data-contact-col]
+   scope keeps the social icons (.ft-social svg, 22px) untouched. Rows are either
+   li > svg + text or li > a > svg + text, so both the li and its anchor align. */
+[data-contact-col] li,
+[data-contact-col] li > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-contact-col] li svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* brand wordmark lockup: "Dream Trips." large, "Hurghada" smaller beneath
+   it as the place line; both inside one flex item so the footer gap between
+   them stays small */
+.ft-wordmark {
+  display: block;
+}
+
+.ft-word-sub {
+  display: block;
+  width: 100%;
+  text-align: center;
+  /* same font-size as the "Dream Trips." line above; letter-spacing
+     stretches "Hurghada" to the same full width; vh cap keeps the whole
+     footer within one viewport so the fixed reveal stays active.
+     Font-weight matches the main line's computed weight (travel.css
+     sets .ft-word to 400, which wins over the 600 below in this file). */
+  font-size: clamp(28px, min(19.22cqw, 22vh), 460px);
+  font-weight: 400;
+  letter-spacing: calc(0.04em + var(--ls-add, 0em));
+  /* room for the "g" descender inside the overflow clip; the matching
+     padding on .ft-word below keeps the parent clip clear too, and the
+     negative margins there cancel the extra height in flow */
+  line-height: calc(1.02 * var(--lh-factor, 1));
+  padding-bottom: 0.18em;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* each wordmark line masks its own letters during the reveal */
+.ft-word .fw {
+  overflow: hidden;
+}
+
+.ft-word {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  text-align: center;
+  /* "Dream Trips." measures 5.2em wide in Marcellus (incl. -.06em tracking),
+     so 100/5.2 = 19.22cqw makes it span the full footer width on one row;
+     the vh cap keeps the footer revealable on shorter viewports */
+  font-size: clamp(28px, min(19.22cqw, 22vh), 460px);
+  font-weight: 600;
+  letter-spacing: calc(-0.06em + var(--ls-add, 0em));
+  line-height: calc(0.9 * var(--lh-factor, 1));
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  /* bottom padding gives the sub line's "g" descender room inside this
+     clip; the negative margin cancels it in flow (net height unchanged) */
+  padding-bottom: 0.22em;
+  margin-bottom: calc(-0.04em - 0.22em);
+}
+
+.ft-word b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ft-word-sub b {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+/* EN | DE language toggle (header + mobile menu) */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.lang-toggle button {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  /* the toggle only sits on the dark header/menu grounds */
+  color: rgb(237 237 237 / 0.55);
+  cursor: pointer;
+  font: inherit;
+}
+.lang-toggle button.active {
+  color: #ededed;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lang-toggle .lang-sep {
+  color: rgb(237 237 237 / 0.55);
+}
+
+.ft-legal {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px 24px;
+  /* reserve the back-to-top square's lane so it never covers Privacy/Terms */
+  padding-right: 72px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 14px;
+  color: #9a9ea5;
+}
+
+.ft-legal-links {
+  justify-self: end;
+}
+
+@media (max-width: 700px) {
+  .ft-legal {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .ft-legal-links {
+    justify-self: center;
+  }
+}
+
+.ft-legal > span {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+
+/* the legal cluster steps in while the back-to-top square is over it
+   (--legal-shift is set by the back-to-top script in BaseLayout) */
+.ft-legal > span {
+  translate: calc(var(--legal-shift, 0px) * -1) 0;
+  transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-legal > span {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ft-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ft-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .ft-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* footer socials */
+.ft-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 44px is the touch target. The focus ring is white, which shows on the dark footer. */
+.ft-social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  color: var(--white);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.ft-social a:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+.ft-social a:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ft-social svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ft-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+/* The 44px back-to-top square sits over the last trust label at 375px when
+   the footer is tall. Reserve its lane instead of shifting the whole cluster. */
+@media (max-width: 700px) {
+  .ft-legal {
+    padding-right: 64px;
+  }
+}
+
+.ft-trust > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ft-trust > span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+
+/* sticky footer reveal (old lines 3975-3978, 4035-4052; Task 4): the footer
+   waits fixed behind .page and is uncovered as the page ends; --ft-h (set by
+   the reveal script in BaseLayout) reserves its height on body, and a footer
+   taller than the window falls back to normal flow via html.ft-tall. */
+.fw,
+.fl {
+  display: inline-block;
+}
+
+html.rv-ready:not(.ft-tall) body {
+  padding-bottom: var(--ft-h, 0px);
+}
+
+html.rv-ready:not(.ft-tall) .page {
+  position: relative;
+  z-index: 1;
+}
+
+html.rv-ready:not(.ft-tall) .ft {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+}
+
+/* footer text is Inter (old lines 4787-4799, chrome selectors only) */
+:is(.ft-brand p, .ft-col h3, .ft-col li, .ft-legal) {
+  font-family: var(--f2);
+}
+
+:is(.ft-brand p, .ft-col li, .ft-legal) {
+  font-weight: 450;
+}
+
+/* --- mobile menu (old lines 2077-2370, 3915-3945) ---------------------------- */
+/* ONE size for the open button and the close button: 44px, or 36px at <=520px. */
+:root {
+  --mb: 44px;
+}
+
+@media (max-width: 520px) {
+  :root {
+    --mb: 36px;
+  }
+}
+
+.menu-btn {
+  display: none;
+  width: var(--mb);
+  height: var(--mb);
+  place-items: center;
+  background: none;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.menu-btn svg,
+.menu-close svg {
+  width: 16px;
+  height: 9px;
+  overflow: visible;
+}
+
+/* two lines -> X */
+.menu-btn svg path,
+.menu-close svg path {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html:has(.menu.open) :is(.menu-btn, .menu-close) svg path:first-of-type {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+html:has(.menu.open) :is(.menu-btn, .menu-close) svg path:last-of-type {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-btn svg path,
+  .menu-close svg path {
+    transition: none;
+  }
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--white);
+  padding: 12px 12px 32px;
+  overflow-y: auto;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.6s;
+}
+
+.menu.open {
+  visibility: visible;
+  clip-path: inset(0);
+  transition-delay: 0s;
+}
+
+/* same side padding as the header bar at this size, so the close button sits exactly where the open button was */
+.menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+@media (min-width: 521px) {
+  .menu-top {
+    min-height: 68px;
+  }
+}
+
+/* The overlay covers the header, so a button that is visible in the header is drawn again here, in the
+   same place and with the same breakpoints as the header (phone leaves at 760, estimate at 520). */
+.menu-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .menu-acts .btn.phone {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu-acts .btn:not(.phone) {
+    display: none;
+  }
+}
+
+.menu-close {
+  width: var(--mb);
+  height: var(--mb);
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: clamp(24px, 5vh, 56px);
+}
+
+.menu nav a {
+  padding: 16px 20px;
+  font-size: clamp(30px, 8vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-decoration: none;
+  color: var(--white);
+}
+
+.menu-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 28px;
+  padding-inline: 20px;
+}
+
+/* HEADER ACTIONS: they leave one at a time as the window narrows
+   1101px and up   links + WhatsApp + estimate in the header
+   <= 1100px       links go, hamburger appears; buttons stay (WhatsApp stays full)
+   <= 520px        estimate leaves too (the menu then holds it) */
+@media (max-width: 1100px) {
+  .links {
+    display: none;
+  }
+
+  .menu-btn {
+    display: grid;
+  }
+
+  .menu {
+    display: flex;
+  }
+}
+
+@media (max-width: 1100px) {
+  /* button text drops to 16px on smaller screens (18px above) */
+  .btn {
+    font-size: 16px;
+  }
+
+  .bar .btn,
+  .menu-foot .btn,
+  .menu-acts .btn,
+  .btn.phone {
+    font-size: 16px;
+  }
+
+  .bar .btn,
+  .menu-acts .btn {
+    --btn-h: 44px;
+  }
+}
+
+@media (max-width: 520px) {
+  .bar .btn:not(.phone) {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .menu-foot {
+    display: none;
+  }
+}
+
+/* both buttons in the header: none in the menu */
+@media (min-width: 521px) and (max-width: 760px) {
+  .menu-foot .menu-est {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none !important;
+  }
+}
+
+/* PHONES: the header sits 8px from the top, left and right instead of 12; the open menu takes the same inset. */
+@media (max-width: 767px) {
+  header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+
+  /* one continuous header bar on phones: the logo + actions islands share a
+     single background, radius and height with no gap between them. Tablets
+     (768px+) keep the separate floating islands. */
+  .bar {
+    gap: 0;
+    background: rgb(16 42 44 / 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: var(--box-radius);
+  }
+
+  .bar > :is(.logo, .links, .right) {
+    background: transparent;
+    backdrop-filter: none;
+    border-radius: 0;
+  }
+
+  .menu {
+    padding: 8px 8px 32px;
+  }
+}
+
+/* small phones (320px): the islands tighten their padding so the brand and
+   the actions still share one row */
+@media (max-width: 400px) {
+  .bar .logo {
+    gap: 7px;
+    padding: 6px 10px;
+  }
+
+  .right {
+    padding: 6px 6px 6px 10px;
+  }
+}
+
+/* MOBILE MENU LINK HOVER: accent slider, from the left behind the label. No script involved. */
+.menu nav a {
+  position: relative;
+}
+
+.menu nav a > .mk {
+  position: relative;
+  z-index: 1;
+}
+
+.menu nav a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--accent);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.menu nav a:hover::before {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu nav a::before {
+    transition: none !important;
+  }
+}
+
+/* text balance everywhere */
+* {
+  text-wrap: balance;
+}
+
+/* header intro: slides down on load */
+header {
+  animation: hdrIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+@keyframes hdrIn {
+  from {
+    transform: translateY(calc(-100% - 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header {
+    animation: none;
+  }
+}
+
+/* MOBILE MENU: mask reveal — text starts below its final position inside an overflow mask */
+.mk {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.mi {
+  display: block;
+  transform: translateY(115%);
+  transition: transform 0s 0.65s;
+}
+
+.menu.open .mi {
+  transform: none;
+  transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.menu-foot .mk {
+  padding: 6px;
+  margin: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- back-to-top (old lines 4065-4197, verbatim values) ----------------------
+   The 1px frame is an inset shadow, not a border, so the accent ring running
+   on the very edge of the box erases it as it passes. The ring is an SVG path
+   with pathLength="100" (the rounded-square corners match the button's 4px
+   radius), filled along the perimeter by --p from the scroll script. On hover
+   the ring closes to a full frame. html.tot-cta / html.tot-dark (set by that
+   script) swap ground, ring and arrow colours over the accent CTA band and
+   the dark footer; the footer rules come last so the footer wins. */
+.tot {
+  position: fixed;
+  z-index: 62;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgb(255 255 255 / 0.25);
+  /* issue 7: radius carried on the button itself (same 4px --box-radius the
+     sitewide list at the end of this file gives .tot) and overflow hidden so
+     the absolutely-positioned ring SVG is clipped to those rounded corners
+     instead of painting its square viewport over them */
+  border-radius: var(--box-radius);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(16 42 44 / 0.18);
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.25s ease,
+    background-color 0.35s ease, box-shadow 0.35s ease, visibility 0s linear 0.45s;
+}
+
+/* visibility is held for the length of the exit so the fade actually plays; the .on rule
+   cancels that delay, which is what makes the button appear the instant the class lands */
+.tot.on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.tot .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tot .ring path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-dasharray: 100px;
+  stroke-dashoffset: calc(100px - var(--p, 0) * 100px);
+  transition: stroke-dashoffset 0.12s linear, stroke 0.25s ease;
+}
+
+.tot .arrow {
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+}
+
+.tot:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+.tot:is(:hover, :focus-visible) .ring path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* CTA section (accent background): arrow and progress ring turn white. The ground gets a light ink tint so white reads on the orange.
+   Footer (html.tot-dark): ring back to accent, arrow stays white. These come after the rule above so the footer wins if both ever apply. */
+html.tot-cta .tot {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  color: var(--white);
+}
+
+html.tot-cta .tot .ring path {
+  stroke: var(--white);
+}
+
+html.tot-cta .tot:is(:hover, :focus-visible) {
+  color: var(--white);
+}
+
+html.tot-dark .tot {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  color: var(--white);
+}
+
+html.tot-dark .tot .ring path {
+  stroke: var(--accent);
+}
+
+/* (0,3,1) beats html.tot-dark .tot at (0,2,1); without it the dark ground keeps the arrow pale
+   on hover, because the plain hover rule is only (0,2,0) and loses to the dark skin */
+html.tot-dark .tot:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tot,
+  .tot .ring path {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .tot {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* --- selection + tab focus (old lines 4808-4916, chrome selectors only) ------ */
+:is(header, .hero, .masthead, .ft, .menu, .tot, .page-head, .contact-open) {
+  --tab: var(--white);
+  --tab-bg: rgb(255 255 255 / 0.16);
+}
+
+* {
+  -webkit-tap-highlight-color: var(--tab-bg);
+}
+
+.btn,
+.btn * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+  text-shadow: none;
+}
+
+::-moz-selection {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+  text-shadow: none;
+}
+
+/* the accent-coloured footer dot keeps a readable colour while selected */
+:is(.ft-word b)::selection {
+  color: var(--sel-fg);
+}
+
+:is(img, picture, video, canvas, svg)::selection,
+:is(img, picture, video, canvas, svg) ::selection {
+  background: transparent;
+}
+
+:is(img, picture, video, canvas)::-moz-selection {
+  background: transparent;
+}
+
+img,
+picture,
+video,
+canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 900px) {
+  :root :focus-visible {
+    outline: 3px solid var(--tab);
+    outline-offset: 3px;
+  }
+
+  /* plain text links (footer) get a soft tint so the focused link reads as a block */
+  :root :where(p, li, dd, .ft-legal, .ft-top) a:not([class]):focus-visible {
+    background: var(--tab-bg);
+    box-shadow: 0 0 0 3px var(--tab-bg);
+    outline-offset: 3px;
+  }
+
+  /* mobile menu: the accent plane that wipes in on hover also marks the tab position */
+  .menu nav a:focus-visible {
+    outline: 3px solid var(--white);
+    outline-offset: -6px;
+  }
+
+  .menu nav a:focus-visible::before {
+    clip-path: inset(0);
+  }
+}
+
+/* --- one base radius (old lines 5016-5101, chrome selectors only) ------------ */
+.btn,
+.btn i,
+.menu-btn,
+.menu-close,
+.bar,
+.ft-trust > span,
+.ft-trust > span::before,
+.ft-social a,
+.tot,
+.menu-top,
+.menu-acts,
+.menu-foot,
+.menu nav a::before {
+  border-radius: var(--box-radius) !important;
+}
+
+/* the bx arrow square takes the arrow token (old line 5134; same 4px value) */
+html.bx .bx-p i {
+  border-radius: var(--radius-arrow) !important;
+}

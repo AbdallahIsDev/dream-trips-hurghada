@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import CtaSection from "../../../components/CtaSection.astro";
+import EstimateButton from "../../../components/EstimateButton.astro";
+import PageHead from "../../../components/subpages/PageHead.astro";
+import RouteLine from "../../../components/subpages/RouteLine.astro";
+import Faq from "../../../components/Faq.astro";
+import GenericCard from "../../../components/subpages/GenericCard.astro";
+import SplitWords from "../../../components/SplitWords.astro";
+import "../../../styles/home.css";
+import "../../../styles/subpages.css";
+import { getSite } from "../../../data/site";
+import { DE_COPY, TRIPS_DE, EXPLORE_DE } from "../../../i18n";
+import { SITE_URL, pageUrl } from "../../../config";
+import { parsePriceEUR } from "../../../lib/price.mjs";
+import type { Trip } from "../../../data/site";
+
+/*
+ * One trip (lib/pages.js renderTrip): page head with title/summary and
+ * the estimate action (no eyebrow — pageHead never had one), what is
+ * included, the process on the roof line, what affects the price, related
+ * trip cards, its FAQ and the CTA band. Title/description/JSON-LD follow
+ * pageMeta for a trip page.
+ */
+export function getStaticPaths() {
+  return getSite().trips.map((s) => ({ params: { slug: s.slug } }));
+}
+
+const { slug } = Astro.params;
+const { biz, copy, trips } = getSite();
+const s: Trip = trips.find((x) => x.slug === slug) as Trip;
+const related = s.related
+  .map((r) => trips.find((x) => x.slug === r))
+  .filter((x): x is Trip => !!x);
+const tripPriceNum = parsePriceEUR(s.price);
+const tripUrl = pageUrl(`/trips/${s.slug}/`);
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: s.title,
+    description: s.summary,
+    url: tripUrl,
+    offers: {
+      "@type": "Offer",
+      ...(tripPriceNum !== undefined ? { price: tripPriceNum, priceCurrency: "EUR" } : {}),
+      availability: "https://schema.org/InStock",
+      url: tripUrl,
+    },
+    provider: { "@type": "TravelAgency", name: biz.name, url: SITE_URL + "/" },
+  },
+];
+---
+<BaseLayout
+  title={`${s.title} | ${biz.name}`}
+  description={s.summary}
+  currentPath={`/trips/${s.slug}/`}
+  jsonLd={jsonLd}
+>
+  <PageHead title={s.title} intro={s.summary} deTitle={TRIPS_DE[s.slug]?.title} deIntro={TRIPS_DE[s.slug]?.desc}>
+    {s.price && <p class="trip-price-line"><SplitWords text={s.price} /><span class="sr">{s.price.trim()}</span></p>}
+    <p class="trip-transfer-note"><SplitWords text="Round-trip transfer included" /><span class="sr" data-de={EXPLORE_DE.transferNote}>Round-trip transfer included</span></p>
+    <p class="page-actions">
+      <EstimateButton label={copy.btnSub} deLabel={DE_COPY.btnSub} iconName={copy.btnSubIcon} iconPos={copy.btnSubIconPosition} slotName="sub" />
+    </p>
+  </PageHead>
+  {s.included.length > 0 && (
+    <section class="wrap trip-part">
+      <h2><SplitWords text={copy.tripIncludedTitle ?? ""} /><span class="sr">{(copy.tripIncludedTitle ?? "").trim()}</span></h2>
+      <ul class="check-list">
+        {s.included.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+  )}
+  {s.process.length >= 2 && (
+    <RouteLine steps={s.process} headingId="trip-process" heading={copy.tripProcessTitle} />
+  )}
+  {s.priceFactors.length > 0 && (
+    <section class="wrap trip-part">
+      <h2><SplitWords text={copy.tripPriceTitle ?? ""} /><span class="sr">{(copy.tripPriceTitle ?? "").trim()}</span></h2>
+      <ul class="plain-list">
+        {s.priceFactors.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+  )}
+  {related.length > 0 && (
+    <section class="wrap trip-part">
+      <h2><SplitWords text={copy.tripRelatedTitle ?? ""} /><span class="sr">{(copy.tripRelatedTitle ?? "").trim()}</span></h2>
+      <div class="grid">
+        {related.map((r) => (
+          <GenericCard
+            level={3}
+            title={r.title}
+            text={r.summary}
+            image={r.image}
+            alt={r.imageAlt}
+            linkHref={`/trips/${r.slug}/`}
+            linkLabel={copy.tripViewLabel}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+  {s.faq.length > 0 && (
+    <Faq eyebrow={copy.faqEyebrow} title={copy.tripFaqTitle} items={s.faq} />
+  )}
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>
